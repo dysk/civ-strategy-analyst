@@ -1,6 +1,36 @@
 require "test_helper"
 
 class ChroniclesControllerTest < ActionDispatch::IntegrationTest
+  test "index lists chronicles newest first with their language" do
+    game = Game.create!(name: "History Game")
+    travel_to(2.days.ago) { game.chronicles.create!(model: "m", content: "older", digest: {}, lang: "en") }
+    travel_to(1.day.ago) { game.chronicles.create!(model: "m", content: "newer", digest: {}, lang: "pl") }
+
+    get game_chronicles_url(game)
+
+    assert_response :success
+    assert_equal %w[pl en], css_select("td.lang").map { |cell| cell.text.strip }
+  end
+
+  test "index links each chronicle to its own page" do
+    game = Game.create!(name: "History Game")
+    chronicle = game.chronicles.create!(model: "m", content: "chronicle", digest: {})
+
+    get game_chronicles_url(game)
+
+    assert_select "a[href=?]", game_chronicle_path(game, chronicle)
+  end
+
+  test "show links to the list of all the game's chronicles" do
+    game = Game.create!(name: "History Game")
+    game.chronicles.create!(model: "m", content: "older", digest: {})
+    chronicle = game.chronicles.create!(model: "m", content: "newer", digest: {})
+
+    get game_chronicle_url(game, chronicle)
+
+    assert_select "a[href=?]", game_chronicles_path(game), text: "View all 2 chronicles"
+  end
+
   test "show renders a specific chronicle's content as markdown" do
     game = Game.create!(name: "History Game")
     chronicle = game.chronicles.create!(model: "m", content: "# A Chronicle", digest: {})

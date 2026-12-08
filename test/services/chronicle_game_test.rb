@@ -86,6 +86,14 @@ class ChronicleGameTest < ActiveSupport::TestCase
     assert_includes stub.received[:system_prompt], "English"
   end
 
+  test "saves the language the chronicle was written in" do
+    stub = StubLlmClient.new(content: "chronicle")
+
+    result = ChronicleGame.new(@game, lang: "pl", llm_client: stub, reports_dir: @reports_dir).call
+
+    assert_equal "pl", result.chronicle.lang
+  end
+
   test "refuses a language it has no chronicle voice for" do
     stub = StubLlmClient.new(content: "chronicle")
 

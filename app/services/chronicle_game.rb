@@ -9,7 +9,8 @@ class ChronicleGame
   def initialize(game, lang: "en", model: nil, lekmod_version: nil, llm_client: LlmClient.new,
                  reports_dir: Rails.root.join("reports"), lekmod_root: Rails.root.join("db/lekmod"))
     @game = game
-    @language = language_for(lang)
+    @lang = lang.to_s
+    @language = language_for(@lang)
     @model = model || RubyLLM.config.default_model
     @lekmod_version = lekmod_version
     @llm_client = llm_client
@@ -36,7 +37,7 @@ class ChronicleGame
   def persist(response)
     @game.chronicles.create!(
       model: @model, content: response.content, digest: digest, prompt: prompt,
-      lekmod_version: @lekmod_version,
+      lang: @lang, lekmod_version: @lekmod_version,
       input_tokens: response.input_tokens, output_tokens: response.output_tokens, cost_usd: response.cost_usd
     )
   end

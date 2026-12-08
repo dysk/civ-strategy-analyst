@@ -14,7 +14,7 @@ Rails.application.routes.draw do
       get :prompt, on: :member
       get :digest, on: :member
     end
-    resources :chronicles, only: [ :show ] do
+    resources :chronicles, only: [ :index, :show ] do
       get :prompt, on: :member
       get :digest, on: :member
     end

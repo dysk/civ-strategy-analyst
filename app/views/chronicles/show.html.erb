@@ -13,6 +13,7 @@
 <p>
   <%= link_to "View prompt snapshot", prompt_game_chronicle_path(@game, @chronicle) %>
   &middot; <%= link_to "View digest snapshot", digest_game_chronicle_path(@game, @chronicle) %>
+  &middot; <%= link_to "View all #{pluralize(@game.chronicles.count, "chronicle")}", game_chronicles_path(@game) %>
 </p>
 
 <div class="report"><%= render_markdown(@chronicle.content) %></div>

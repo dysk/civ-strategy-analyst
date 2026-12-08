@@ -1,6 +1,10 @@
 class ChroniclesController < ApplicationController
   before_action :set_game
 
+  def index
+    @chronicles = @game.chronicles.order(created_at: :desc)
+  end
+
   def show
     @chronicle = @game.chronicles.find(params[:id])
   end
