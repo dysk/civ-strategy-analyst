@@ -267,8 +267,21 @@ class OpeningStrategy
     fillers = fillers(civ, target, required_era, finished_turn, [ era_turn, target_turn ].compact.min)
 
     { target: target, required_era: required_era, fillers: fillers,
-      **filler_timing(fillers, era_turn, target_turn) }
+      **filler_timing(fillers, era_turn, target_turn), filler_wonders: filler_wonders(civ, fillers) }
   end
+
+  # The wonder each branch opener unlocks, per the mod's PolicyBranchType.
+  BRANCH_WONDERS = {
+    "POLICY_BRANCH_TRADITION" => "BUILDING_HANGING_GARDEN",
+    "POLICY_BRANCH_LIBERTY" => "BUILDING_PYRAMID",
+    "POLICY_BRANCH_HONOR" => "BUILDING_STATUE_ZEUS",
+    "POLICY_BRANCH_PIETY" => "BUILDING_MOSQUE_OF_DJENNE",
+    "POLICY_BRANCH_PATRONAGE" => "BUILDING_FORBIDDEN_PALACE",
+    "POLICY_BRANCH_AESTHETICS" => "BUILDING_UFFIZI",
+    "POLICY_BRANCH_COMMERCE" => "BUILDING_BIG_BEN",
+    "POLICY_BRANCH_EXPLORATION" => "BUILDING_TOWER_OF_BELEM",
+    "POLICY_BRANCH_RATIONALISM" => "BUILDING_PORCELAIN_TOWER"
+  }.freeze
 
   private
 
@@ -288,6 +301,20 @@ class OpeningStrategy
     branch_entries(civ)
       .select { |e| e[:branch] != target && e[:turn] > finished_turn && e[:turn] < cutoff_turn }
       .map { |e| e.slice(:turn, :name) }
+  end
+
+  def filler_wonders(civ, fillers)
+    Array(fillers).filter_map { |filler| BRANCH_WONDERS[filler[:name]] && filler_wonder(civ, filler[:name]) }
+  end
+
+  def filler_wonder(civ, branch)
+    building = BRANCH_WONDERS.fetch(branch)
+    completion = @game.event_log.of_type("building_constructed").find { |e| e.payload["building"] == building }
+    first_producing = @game.event_log.of_type("city_snapshot")
+      .select { |e| e.civ == civ && e.payload["producing"] == building }.min_by(&:turn)
+
+    { branch: branch, building: building, completed_by: completion&.civ,
+      built_turn: completion&.civ == civ ? completion.turn : nil, producing_from_turn: first_producing&.turn }
   end
 
   def filler_timing(fillers, era_turn, target_turn)

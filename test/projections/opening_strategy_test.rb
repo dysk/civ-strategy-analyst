@@ -932,6 +932,59 @@ class OpeningStrategyTest < ActiveSupport::TestCase
     assert_equal 10, strategy.gap_fillers("Chile")[:delay]
   end
 
+  # Opening a branch unlocks one wonder, which may be why a civ picked
+  # that branch as its filler.
+  test "gap_fillers names the wonder each filler branch opener unlocked" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal [ "BUILDING_BIG_BEN" ], strategy.gap_fillers("Chile")[:filler_wonders].map { |w| w[:building] }
+  end
+
+  test "gap_fillers reports the turn the civ built its filler wonder" do
+    commerce_filler_then_rationalism("Chile")
+    wonder("Chile", 90, "BUILDING_BIG_BEN")
+
+    assert_equal 90, strategy.gap_fillers("Chile")[:filler_wonders].first[:built_turn]
+  end
+
+  test "gap_fillers names the civ that completed the filler wonder" do
+    commerce_filler_then_rationalism("Chile")
+    wonder("Egypt", 85, "BUILDING_BIG_BEN")
+
+    assert_equal "Egypt", strategy.gap_fillers("Chile")[:filler_wonders].first[:completed_by]
+  end
+
+  test "gap_fillers leaves built_turn nil when another civ completed the filler wonder" do
+    commerce_filler_then_rationalism("Chile")
+    wonder("Egypt", 85, "BUILDING_BIG_BEN")
+
+    assert_nil strategy.gap_fillers("Chile")[:filler_wonders].first[:built_turn]
+  end
+
+  test "gap_fillers reports the first turn the civ was seen producing its filler wonder" do
+    commerce_filler_then_rationalism("Chile")
+    producing("Chile", 70, "BUILDING_MARKET")
+    producing("Chile", 72, "BUILDING_BIG_BEN")
+    producing("Chile", 73, "BUILDING_BIG_BEN")
+
+    assert_equal 72, strategy.gap_fillers("Chile")[:filler_wonders].first[:producing_from_turn]
+  end
+
+  test "gap_fillers ignores another civ producing the filler wonder" do
+    commerce_filler_then_rationalism("Chile")
+    producing("Egypt", 72, "BUILDING_BIG_BEN")
+
+    assert_nil strategy.gap_fillers("Chile")[:filler_wonders].first[:producing_from_turn]
+  end
+
+  test "gap_fillers lists no filler wonders when there were no fillers" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 12, "ERA_MEDIEVAL")
+    close_branch("Chile", 20, "POLICY_BRANCH_EXPLORATION")
+
+    assert_equal [], strategy.gap_fillers("Chile")[:filler_wonders]
+  end
+
   # Some logs carry no era_entered for a civ, so its era is unknown.
   test "gap_fillers leaves fillers unresolved for a civ with no logged era" do
     close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
@@ -965,6 +1018,10 @@ class OpeningStrategyTest < ActiveSupport::TestCase
 
   def adopt(civ, turn, policy)
     event(civ, "policy_adopted", turn, policy: policy)
+  end
+
+  def producing(civ, turn, building)
+    event(civ, "city_snapshot", turn, city: "Capital", producing: building)
   end
 
   def entered_era(civ, turn, era)
