@@ -244,8 +244,8 @@ class OpeningStrategy
   # The target is the second branch it closed, or else the one it put
   # the most policies into. Opening a branch costs a policy too, so an
   # opener counts as a filler. Timing is graded only when fillers exist:
-  # near_miss when the last filler came just before the required era,
-  # on_time when the target opened just after it.
+  # near_miss when the last filler came just before the required era, and
+  # delay counts the turns the civ went without the target after unlocking it.
   BRANCH_ERA_PREREQS = {
     "POLICY_BRANCH_AESTHETICS" => "ERA_CLASSICAL",
     "POLICY_BRANCH_EXPLORATION" => "ERA_MEDIEVAL",
@@ -291,13 +291,12 @@ class OpeningStrategy
   end
 
   def filler_timing(fillers, era_turn, target_turn)
-    return { turns_short: nil, near_miss: nil, turns_late: nil, on_time: nil } if fillers.blank? || era_turn.nil?
+    return { turns_short: nil, near_miss: nil, delay: nil } if fillers.blank? || era_turn.nil?
 
     margin = GameSpeed.for(@game).turns(GAP_FILLER_MARGIN_STANDARD_TURNS)
     turns_short = era_turn - fillers.last[:turn]
-    turns_late = target_turn - era_turn
 
-    { turns_short: turns_short, near_miss: turns_short <= margin, turns_late: turns_late, on_time: turns_late <= margin }
+    { turns_short: turns_short, near_miss: turns_short <= margin, delay: target_turn - era_turn }
   end
 
   # Branch openers and policies of the regular (non-ideology) branches,

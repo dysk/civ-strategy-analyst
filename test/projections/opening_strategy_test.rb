@@ -920,26 +920,16 @@ class OpeningStrategyTest < ActiveSupport::TestCase
     refute strategy.gap_fillers("Chile")[:near_miss]
   end
 
-  test "gap_fillers reports how many turns after the required era the target was opened" do
-    commerce_filler_then_rationalism("Chile")
-
-    assert_equal 1, strategy.gap_fillers("Chile")[:turns_late]
-  end
-
-  test "gap_fillers calls a target opened within 5 turns of the required era on time" do
-    commerce_filler_then_rationalism("Chile")
-
-    assert strategy.gap_fillers("Chile")[:on_time]
-  end
-
-  test "gap_fillers does not call a target opened 10 turns after the required era on time" do
+  # A player opens the target as soon as culture allows, so the wait after
+  # the era arrives is time spent without the branch's effects, not a mistake.
+  test "gap_fillers reports the delay between the required era and the target opening" do
     close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
     entered_era("Chile", 40, "ERA_MEDIEVAL")
     open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
     entered_era("Chile", 60, "ERA_RENAISSANCE")
     close_branch("Chile", 70, "POLICY_BRANCH_RATIONALISM")
 
-    refute strategy.gap_fillers("Chile")[:on_time]
+    assert_equal 10, strategy.gap_fillers("Chile")[:delay]
   end
 
   # Some logs carry no era_entered for a civ, so its era is unknown.
