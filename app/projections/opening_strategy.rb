@@ -31,9 +31,7 @@ class OpeningStrategy
     opening = opened(civ)
     return unless opening
 
-    policies = LekmodBranchPolicies::BRANCHES.fetch(opening[:name], [])
-    adopted = @timeline.policies(civ).select { |e| e[:type] == :policy_adopted && policies.include?(e[:name]) }
-    finished_turn = adopted.map { |e| e[:turn] }.max if policies.any? && (policies - adopted.map { |e| e[:name] }).empty?
+    finished_turn = branch_finished_turn(civ, opening[:name])
 
     { branch: opening[:name], opened_turn: opening[:turn],
       finished_turn: finished_turn, turns_to_close: finished_turn && finished_turn - opening[:turn] }
@@ -241,7 +239,99 @@ class OpeningStrategy
     { capital: capital, routes: routes, first_turn: routes.first&.fetch(:turn) }
   end
 
+  # Gap fillers: policies a civ had to take after closing its opening
+  # while the branch it aimed at next was still locked behind an era.
+  # The target is the second branch it closed, or else the one it put
+  # the most policies into. Opening a branch costs a policy too, so an
+  # opener counts as a filler. Timing is graded only when fillers exist:
+  # near_miss when the last filler came just before the required era,
+  # on_time when the target opened just after it.
+  BRANCH_ERA_PREREQS = {
+    "POLICY_BRANCH_AESTHETICS" => "ERA_CLASSICAL",
+    "POLICY_BRANCH_EXPLORATION" => "ERA_MEDIEVAL",
+    "POLICY_BRANCH_COMMERCE" => "ERA_MEDIEVAL",
+    "POLICY_BRANCH_PATRONAGE" => "ERA_MEDIEVAL",
+    "POLICY_BRANCH_RATIONALISM" => "ERA_RENAISSANCE"
+  }.freeze
+  ERAS = %w[ERA_ANCIENT ERA_CLASSICAL ERA_MEDIEVAL ERA_RENAISSANCE ERA_INDUSTRIAL ERA_MODERN ERA_POSTMODERN ERA_FUTURE].freeze
+  GAP_FILLER_MARGIN_STANDARD_TURNS = 5
+
+  def gap_fillers(civ)
+    finished_turn = closed_opening(civ)&.fetch(:finished_turn)
+    target = finished_turn && second_branch(civ)
+    return unless target
+
+    required_era = BRANCH_ERA_PREREQS[target]
+    era_turn = required_era && era_turn(civ, required_era)
+    target_turn = branch_entries(civ).find { |e| e[:branch] == target }[:turn]
+    fillers = fillers(civ, target, required_era, finished_turn, [ era_turn, target_turn ].compact.min)
+
+    { target: target, required_era: required_era, fillers: fillers,
+      **filler_timing(fillers, era_turn, target_turn) }
+  end
+
   private
+
+  def second_branch(civ)
+    branches = branch_entries(civ).map { |e| e[:branch] }.uniq - [ branch(civ) ]
+    closed = branches.filter_map { |b| (turn = branch_finished_turn(civ, b)) && [ turn, b ] }.min&.last
+
+    closed || branches.max_by { |b| branch_entries(civ).count { |e| e[:branch] == b } }
+  end
+
+  # nil when the log carries no era for the civ, so locked and unlocked
+  # can't be told apart.
+  def fillers(civ, target, required_era, finished_turn, cutoff_turn)
+    return [] unless required_era
+    return unless era_known?(civ)
+
+    branch_entries(civ)
+      .select { |e| e[:branch] != target && e[:turn] > finished_turn && e[:turn] < cutoff_turn }
+      .map { |e| e.slice(:turn, :name) }
+  end
+
+  def filler_timing(fillers, era_turn, target_turn)
+    return { turns_short: nil, near_miss: nil, turns_late: nil, on_time: nil } if fillers.blank? || era_turn.nil?
+
+    margin = GameSpeed.for(@game).turns(GAP_FILLER_MARGIN_STANDARD_TURNS)
+    turns_short = era_turn - fillers.last[:turn]
+    turns_late = target_turn - era_turn
+
+    { turns_short: turns_short, near_miss: turns_short <= margin, turns_late: turns_late, on_time: turns_late <= margin }
+  end
+
+  # Branch openers and policies of the regular (non-ideology) branches,
+  # each tagged with the branch it belongs to.
+  def branch_entries(civ)
+    @branch_entries ||= {}
+    @branch_entries[civ] ||= @timeline.policies(civ).filter_map do |e|
+      branch = entry_branch(e)
+      { turn: e[:turn], name: e[:name], branch: branch } if LekmodBranchPolicies::BRANCHES.key?(branch)
+    end
+  end
+
+  def entry_branch(entry)
+    case entry[:type]
+    when :branch_adopted then entry[:name]
+    when :policy_adopted then LekmodBranchPolicies::BRANCHES.find { |_, policies| policies.include?(entry[:name]) }&.first
+    end
+  end
+
+  def branch_finished_turn(civ, branch)
+    policies = LekmodBranchPolicies::BRANCHES.fetch(branch, [])
+    adopted = @timeline.policies(civ).select { |e| e[:type] == :policy_adopted && policies.include?(e[:name]) }
+
+    adopted.map { |e| e[:turn] }.max if policies.any? && (policies - adopted.map { |e| e[:name] }).empty?
+  end
+
+  def era_known?(civ)
+    @timeline.eras(civ).any?
+  end
+
+  # An era skipped over still counts as reached.
+  def era_turn(civ, era)
+    @timeline.eras(civ).find { |e| ERAS.index(e[:era]).to_i >= ERAS.index(era) }&.fetch(:turn)
+  end
 
   def turns_after_liberty_finisher(civ, built_turn)
     return unless branch(civ) == "POLICY_BRANCH_LIBERTY"

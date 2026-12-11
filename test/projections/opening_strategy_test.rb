@@ -829,7 +829,157 @@ class OpeningStrategyTest < ActiveSupport::TestCase
     assert_equal [], result[:routes]
   end
 
+  # A gap filler is a policy a civ had to take after closing its opening
+  # while the branch it aimed at next was still locked behind an era.
+
+  test "gap_fillers is nil for a civ that never closed its opening" do
+    open_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+
+    assert_nil strategy.gap_fillers("Chile")
+  end
+
+  test "gap_fillers is nil when the only branch after the opening is an ideology" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    open_branch("Chile", 120, "POLICY_BRANCH_ORDER")
+
+    assert_nil strategy.gap_fillers("Chile")
+  end
+
+  test "gap_fillers targets the second branch the civ closed" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal "POLICY_BRANCH_RATIONALISM", strategy.gap_fillers("Chile")[:target]
+  end
+
+  # A civ often opens an ideology and never closes its second branch.
+  test "gap_fillers targets the branch with the most policies when no second branch closed" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 40, "ERA_MEDIEVAL")
+    open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
+    entered_era("Chile", 60, "ERA_RENAISSANCE")
+    open_branch("Chile", 61, "POLICY_BRANCH_RATIONALISM")
+    adopt("Chile", 70, "POLICY_SOVEREIGNTY")
+    adopt("Chile", 75, "POLICY_FREE_THOUGHT")
+
+    assert_equal "POLICY_BRANCH_RATIONALISM", strategy.gap_fillers("Chile")[:target]
+  end
+
+  test "gap_fillers reports the era the target branch requires" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal "ERA_RENAISSANCE", strategy.gap_fillers("Chile")[:required_era]
+  end
+
+  # Opening another branch costs a policy too, so the opener counts.
+  test "gap_fillers lists the opener and policies taken elsewhere while the target was locked" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal [ { turn: 50, name: "POLICY_BRANCH_COMMERCE" }, { turn: 58, name: "POLICY_MERCANTILISM" } ],
+      strategy.gap_fillers("Chile")[:fillers]
+  end
+
+  test "gap_fillers lists none when the target was already unlocked after the opening closed" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 12, "ERA_MEDIEVAL")
+    close_branch("Chile", 20, "POLICY_BRANCH_EXPLORATION")
+
+    assert_equal [], strategy.gap_fillers("Chile")[:fillers]
+  end
+
+  # Once the required era arrives, a policy elsewhere is a choice, not a filler.
+  test "gap_fillers ignores a policy taken elsewhere after the required era arrived" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 40, "ERA_MEDIEVAL")
+    open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
+    entered_era("Chile", 60, "ERA_RENAISSANCE")
+    adopt("Chile", 62, "POLICY_MERCANTILISM")
+    close_branch("Chile", 65, "POLICY_BRANCH_RATIONALISM")
+
+    assert_equal [ { turn: 50, name: "POLICY_BRANCH_COMMERCE" } ], strategy.gap_fillers("Chile")[:fillers]
+  end
+
+  test "gap_fillers reports how many turns the last filler fell short of the required era" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal 2, strategy.gap_fillers("Chile")[:turns_short]
+  end
+
+  test "gap_fillers calls a last filler within 5 turns of the required era a near miss" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert strategy.gap_fillers("Chile")[:near_miss]
+  end
+
+  test "gap_fillers does not call a last filler 10 turns before the required era a near miss" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 40, "ERA_MEDIEVAL")
+    open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
+    entered_era("Chile", 60, "ERA_RENAISSANCE")
+    close_branch("Chile", 61, "POLICY_BRANCH_RATIONALISM")
+
+    refute strategy.gap_fillers("Chile")[:near_miss]
+  end
+
+  test "gap_fillers reports how many turns after the required era the target was opened" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert_equal 1, strategy.gap_fillers("Chile")[:turns_late]
+  end
+
+  test "gap_fillers calls a target opened within 5 turns of the required era on time" do
+    commerce_filler_then_rationalism("Chile")
+
+    assert strategy.gap_fillers("Chile")[:on_time]
+  end
+
+  test "gap_fillers does not call a target opened 10 turns after the required era on time" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    entered_era("Chile", 40, "ERA_MEDIEVAL")
+    open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
+    entered_era("Chile", 60, "ERA_RENAISSANCE")
+    close_branch("Chile", 70, "POLICY_BRANCH_RATIONALISM")
+
+    refute strategy.gap_fillers("Chile")[:on_time]
+  end
+
+  # Some logs carry no era_entered for a civ, so its era is unknown.
+  test "gap_fillers leaves fillers unresolved for a civ with no logged era" do
+    close_branch("Chile", 10, "POLICY_BRANCH_TRADITION")
+    open_branch("Chile", 50, "POLICY_BRANCH_COMMERCE")
+    close_branch("Chile", 61, "POLICY_BRANCH_RATIONALISM")
+
+    assert_nil strategy.gap_fillers("Chile")[:fillers]
+  end
+
   private
+
+  # Tradition closed by turn 15, Commerce opened and one Commerce policy
+  # taken in the Medieval era, Rationalism opened a turn into the Renaissance.
+  def commerce_filler_then_rationalism(civ)
+    close_branch(civ, 10, "POLICY_BRANCH_TRADITION")
+    entered_era(civ, 40, "ERA_MEDIEVAL")
+    open_branch(civ, 50, "POLICY_BRANCH_COMMERCE")
+    adopt(civ, 58, "POLICY_MERCANTILISM")
+    entered_era(civ, 60, "ERA_RENAISSANCE")
+    close_branch(civ, 61, "POLICY_BRANCH_RATIONALISM")
+  end
+
+  def close_branch(civ, turn, branch)
+    open_branch(civ, turn, branch)
+    LekmodBranchPolicies::BRANCHES.fetch(branch).each.with_index(1) { |policy, i| adopt(civ, turn + i, policy) }
+  end
+
+  def open_branch(civ, turn, branch)
+    event(civ, "policy_branch_adopted", turn, branch: branch)
+  end
+
+  def adopt(civ, turn, policy)
+    event(civ, "policy_adopted", turn, policy: policy)
+  end
+
+  def entered_era(civ, turn, era)
+    event(nil, "era_entered", turn, civs: [ civ ], era: era)
+  end
 
   def happiness(civ, turn, value)
     @seq += 1
