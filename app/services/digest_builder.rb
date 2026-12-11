@@ -106,7 +106,8 @@ class DigestBuilder
       unhappy_turns: strategy.unhappy_turns(civ),
       early_libraries: strategy.early_libraries(civ),
       universities: strategy.universities(civ),
-      caravans_to_capital: strategy.caravans_to_capital(civ)
+      caravans_to_capital: strategy.caravans_to_capital(civ),
+      gap_fillers: strategy.gap_fillers(civ)
     }
   end
 

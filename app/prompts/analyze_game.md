@@ -264,6 +264,31 @@ facts to weigh, not verdicts.
   often go elsewhere.
 - A null style grades against the universal wonder list only. It still
   expects at least one worker per city and some caravans.
+- `gap_fillers` looks past the opening window, at the step from the
+  opening branch to the next one. It is null when the opening never
+  closed or no second branch followed.
+  - `target` is the branch the civilization aimed at next: its second
+    closed branch, or else the one it put the most policies into.
+    `required_era` is the era that branch needs, null when it needs none.
+  - `fillers` lists the openers and policies it took elsewhere after
+    closing the opening, while `target` was still locked. A policy must be
+    picked as soon as it is affordable, so a filler is forced, not a
+    mistake. Rationalism almost always needs one. Judge which filler was
+    picked by how it fit the civilization's strategy and style, as with
+    wonders. Null `fillers` means the log carries no era for this
+    civilization; say the fillers are unknown instead of guessing.
+  - `turns_short` is how many turns before `required_era` the last filler
+    came, and `near_miss` marks a filler that just missed it.
+  - `delay` is how many turns the civilization went without `target`
+    after unlocking it. Read it as a cost, together with how many fillers
+    it had to take, not as a timing mistake.
+  - `filler_wonders` covers each filler that opened a branch, because
+    every branch opener unlocks one wonder. `producing_from_turn`,
+    `built_turn` and `completed_by` show whether the civilization built
+    that wonder, lost it to `completed_by`, or never tried. Judge whether
+    the wonder fit its situation and could explain why it picked that
+    branch as the filler. A `built_turn` with a null `producing_from_turn`
+    means the wonder was bought or finished between snapshots.
 - `opening_scouts.category` is `opened_with_two_scouts`,
   `two_scouts_interrupted`, `one_scout` or `no_scouts`. `interrupted_by`
   names what was built instead, and `items` lists the opening build order.

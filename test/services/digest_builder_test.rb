@@ -84,9 +84,23 @@ class DigestBuilderTest < ActiveSupport::TestCase
     assert_equal(
       %i[branch closed_opening first_tech opening_scouts worker_raids bullied_workers
          national_college playstyle good_wonders workers_per_city unhappy_turns
-         early_libraries universities caravans_to_capital],
+         early_libraries universities caravans_to_capital gap_fillers],
       digest[:opening_strategy]["Rome"].keys
     )
+  end
+
+  test "opening strategy carries the gap fillers a civ took before its second branch" do
+    { "POLICY_BRANCH_TRADITION" => 10, "POLICY_BRANCH_RATIONALISM" => 61 }.each do |branch, turn|
+      event("Rome", "policy_branch_adopted", turn, branch: branch)
+      LekmodBranchPolicies::BRANCHES[branch].each.with_index(1) { |policy, i| event("Rome", "policy_adopted", turn + i, policy: policy) }
+    end
+    event(nil, "era_entered", 40, civs: %w[Rome], era: "ERA_MEDIEVAL")
+    event("Rome", "policy_branch_adopted", 50, branch: "POLICY_BRANCH_COMMERCE")
+    event(nil, "era_entered", 60, civs: %w[Rome], era: "ERA_RENAISSANCE")
+
+    gap_fillers = DigestBuilder.new(@game).call[:opening_strategy]["Rome"][:gap_fillers]
+
+    assert_equal [ { turn: 50, name: "POLICY_BRANCH_COMMERCE" } ], gap_fillers[:fillers]
   end
 
   test "includes a pre-sorted final standings ranking by score" do
