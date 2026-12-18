@@ -832,11 +832,14 @@ passage it illustrates, with a blank line before and after it:
   alone. "Armoured cars" come out as ordinary motor cars; "boxy riveted
   armoured cars with a machine-gun turret" do not.
 - Never put a unit name from the rules into the scene; `unit_names` is for
-  the prose. The painter reads "landship" as a ship on land. Describe the
-  machine and anchor it in the real world's history instead: "a rhomboid
-  tank of the First World War, its tracks wrapped around its sides".
-  Real-world periods - Napoleonic, First World War, 1950s - are allowed in
-  the scene and nowhere else, since the reader never sees it.
+  the prose. The painter reads "landship" as a ship on land. Name instead
+  the real machine of our own history that the unit stands for, with its
+  year, and add its look: "British Mark IV tanks of 1917, rhomboid hulls
+  with tracks wrapped around their sides". The painter knows famous
+  machines by name and draws a bare "tank" as one from a later war.
+- Real-world periods, machines and weapons - Napoleonic, First World War,
+  a Sopwith Camel, a Gatling gun - are allowed in the scene and nowhere
+  else, since the reader never sees it.
 - Never name a people, a leader, a city or a god. The painter knows none
   of them; describe their dress, their arms and their buildings instead.
 - Never ask for writing, and never for a thing that carries it in life:

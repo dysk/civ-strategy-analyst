@@ -52,7 +52,7 @@ class ChronicleIllustrationsTest < ActiveSupport::TestCase
   test "builds the prompt from the scene and the style of its era" do
     marker = markers_in("[[illustration era=ERA_MEDIEVAL: a cathedral rising over a walled town]]").first
 
-    assert_match(/\Aa cathedral rising over a walled town, .*illuminated manuscript/, marker.prompt)
+    assert_match(/\Aa cathedral rising over a walled town, .*gothic panel painting/, marker.prompt)
   end
 
   test "draws the classical era in the ancient style" do

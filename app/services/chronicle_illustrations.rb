@@ -11,7 +11,7 @@ class ChronicleIllustrations
   MODERN_STYLE = "archival photograph, film grain, muted tones"
   STYLES = {
     "ERA_CLASSICAL" => ANCIENT_STYLE,
-    "ERA_MEDIEVAL" => "illuminated manuscript, gold leaf, flat perspective",
+    "ERA_MEDIEVAL" => "gothic panel painting, tempera, gold leaf, flat perspective",
     "ERA_RENAISSANCE" => FALLBACK_STYLE,
     "ERA_INDUSTRIAL" => "engraving, lithograph, cross-hatching",
     "ERA_MODERN" => MODERN_STYLE,
