@@ -16,4 +16,4 @@
   &middot; <%= link_to "View all #{pluralize(@game.chronicles.count, "chronicle")}", game_chronicles_path(@game) %>
 </p>
 
-<div class="report"><%= render_markdown(@chronicle.content) %></div>
+<div class="report"><%= render_markdown(chronicle_with_illustrations(@chronicle)) %></div>

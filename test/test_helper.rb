@@ -9,6 +9,11 @@ module ActiveSupport
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
+    # Workers have their own databases, so two of them can hand out the same
+    # chronicle id; each draws its illustrations in a directory of its own.
+    Rails.configuration.x.illustrations_dir = Rails.root.join("tmp/illustrations")
+    parallelize_setup { |worker| Rails.configuration.x.illustrations_dir = Rails.root.join("tmp/illustrations-#{worker}") }
+
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 

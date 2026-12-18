@@ -130,4 +130,85 @@ class ChroniclesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match "a very distinctive system prompt sentence", response.body
     assert_no_match "ROME", response.body
   end
+
+  test "show puts a drawn illustration where its marker was" do
+    chronicle = illustrated_chronicle
+    draw(chronicle)
+
+    get game_chronicle_url(chronicle.game, chronicle)
+
+    assert_select "img[src=?][alt=?]", illustration_game_chronicle_path(chronicle.game, chronicle, index: 1),
+                  "a fleet of triremes leaving harbour"
+  end
+
+  test "show hides the marker text of a drawn illustration" do
+    chronicle = illustrated_chronicle
+    draw(chronicle)
+
+    get game_chronicle_url(chronicle.game, chronicle)
+
+    assert_no_match "[[illustration", response.body
+  end
+
+  test "show drops a marker whose illustration has not been drawn" do
+    chronicle = illustrated_chronicle
+
+    get game_chronicle_url(chronicle.game, chronicle)
+
+    assert_select "img", count: 0
+  end
+
+  test "show hides the marker text of an illustration not drawn yet" do
+    chronicle = illustrated_chronicle
+
+    get game_chronicle_url(chronicle.game, chronicle)
+
+    assert_no_match "[[illustration", response.body
+  end
+
+  test "illustration serves the drawn image as a jpeg" do
+    chronicle = illustrated_chronicle
+    draw(chronicle)
+
+    get illustration_game_chronicle_url(chronicle.game, chronicle, index: 1)
+
+    assert_equal [ "image/jpeg", "JPEG BYTES" ], [ response.media_type, response.body ]
+  end
+
+  test "illustration 404s for an image that has not been drawn" do
+    chronicle = illustrated_chronicle
+
+    get illustration_game_chronicle_url(chronicle.game, chronicle, index: 1)
+
+    assert_response :not_found
+  end
+
+  test "illustration 404s for an index that is not a number" do
+    chronicle = illustrated_chronicle
+    draw(chronicle)
+
+    get "/games/#{chronicle.game.id}/chronicles/#{chronicle.id}/illustrations/..%2F..%2Fsecret"
+
+    assert_response :not_found
+  end
+
+  private
+
+  # Answers every prompt with the same bytes.
+  class StubImageClient
+    def call(prompt:) = "JPEG BYTES"
+  end
+
+  def illustrated_chronicle
+    content = "The fleets left harbour.\n\n[[illustration era=ERA_CLASSICAL: a fleet of triremes leaving harbour]]\n"
+    Game.create!(name: "Illustrated Game").chronicles.create!(model: "m", content: content, digest: {})
+  end
+
+  def draw(chronicle)
+    illustrator = IllustrateChronicle.new(chronicle, image_client: StubImageClient.new)
+    (@drawn_dirs ||= []) << illustrator.dir
+    illustrator.call
+  end
+
+  teardown { @drawn_dirs&.each { |dir| FileUtils.rm_rf(dir) } }
 end

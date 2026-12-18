@@ -4,13 +4,16 @@
 class IllustrateChronicle
   Result = Struct.new(:paths, :failures, keyword_init: true)
 
-  DIR = Rails.root.join("storage/illustrations")
-
   attr_reader :dir
 
-  def initialize(chronicle, image_client: ImageClient.new, dir: DIR)
+  def self.image_path(chronicle, index, dir: Rails.configuration.x.illustrations_dir)
+    File.join(dir, chronicle.id.to_s, "#{index}.jpg")
+  end
+
+  def initialize(chronicle, image_client: ImageClient.new, dir: Rails.configuration.x.illustrations_dir)
     @chronicle = chronicle
     @image_client = image_client
+    @base_dir = dir
     @dir = File.join(dir, chronicle.id.to_s)
   end
 
@@ -31,7 +34,7 @@ class IllustrateChronicle
 
   def write(index, image)
     FileUtils.mkdir_p(@dir)
-    path = File.join(@dir, "#{index}.jpg")
+    path = self.class.image_path(@chronicle, index, dir: @base_dir)
     File.binwrite(path, image)
     path
   end

@@ -17,6 +17,7 @@ Rails.application.routes.draw do
     resources :chronicles, only: [ :index, :show ] do
       get :prompt, on: :member
       get :digest, on: :member
+      get "illustrations/:index", action: :illustration, as: :illustration, on: :member, constraints: { index: /\d+/ }
     end
     resources :events, only: [ :index ], controller: "game_events"
     resource :projections, only: [ :show ], controller: "game_projections"

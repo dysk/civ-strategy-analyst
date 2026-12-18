@@ -35,4 +35,10 @@ class ChronicleIllustrations
       Marker.new(index: i + 1, era: era.presence, scene: scene)
     end
   end
+
+  # The content with each marker swapped for what the block returns for it.
+  def replace
+    found = markers.each
+    @content.gsub(MARKER) { yield found.next }
+  end
 end

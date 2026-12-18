@@ -38,5 +38,7 @@ module CivStrategyAnalyst
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    config.x.illustrations_dir = Rails.root.join("storage/illustrations")
   end
 end
