@@ -23,12 +23,12 @@ class ImageClientTest < ActiveSupport::TestCase
     assert_equal "JPEG BYTES", client(post).call(prompt: "a fleet of triremes")
   end
 
-  test "posts to the image model under the account" do
+  # A chronicle is drawn once in months, so the better model is worth its price.
+  test "posts to Lucid Origin under the account unless told otherwise" do
     post = FakePost.new(success_with(image: "JPEG BYTES"))
     client(post).call(prompt: "a fleet of triremes")
 
-    assert_equal "https://api.cloudflare.com/client/v4/accounts/acc-123/ai/run/@cf/black-forest-labs/flux-1-schnell",
-                 post.uri.to_s
+    assert_equal "https://api.cloudflare.com/client/v4/accounts/acc-123/ai/run/@cf/leonardo/lucid-origin", post.uri.to_s
   end
 
   test "authorizes with the api token" do
@@ -42,7 +42,7 @@ class ImageClientTest < ActiveSupport::TestCase
     post = FakePost.new(success_with(image: "JPEG BYTES"))
     client(post).call(prompt: "a fleet of triremes")
 
-    assert_equal({ "prompt" => "a fleet of triremes", "steps" => 4 }, JSON.parse(post.body))
+    assert_equal({ "prompt" => "a fleet of triremes", "steps" => 20 }, JSON.parse(post.body))
   end
 
   test "raises with Cloudflare's message when the call fails" do
@@ -62,18 +62,18 @@ class ImageClientTest < ActiveSupport::TestCase
 
   test "posts to the model it was given" do
     post = FakePost.new(success_with(image: "JPEG BYTES"))
-    client(post, model: "@cf/leonardo/lucid-origin").call(prompt: "a fleet of triremes")
+    client(post, model: "@cf/black-forest-labs/flux-1-schnell").call(prompt: "a fleet of triremes")
 
-    assert_equal "https://api.cloudflare.com/client/v4/accounts/acc-123/ai/run/@cf/leonardo/lucid-origin", post.uri.to_s
+    assert_equal "https://api.cloudflare.com/client/v4/accounts/acc-123/ai/run/@cf/black-forest-labs/flux-1-schnell",
+                 post.uri.to_s
   end
 
-  # Lucid Origin documents no default number of steps, and four is too few
-  # for a model that is not distilled for speed the way FLUX.1 schnell is.
+  # FLUX.1 schnell is distilled to draw in four steps; Lucid Origin needs more.
   test "sends the number of steps that suits the model" do
     post = FakePost.new(success_with(image: "JPEG BYTES"))
-    client(post, model: "@cf/leonardo/lucid-origin").call(prompt: "a fleet of triremes")
+    client(post, model: "@cf/black-forest-labs/flux-1-schnell").call(prompt: "a fleet of triremes")
 
-    assert_equal({ "prompt" => "a fleet of triremes", "steps" => 20 }, JSON.parse(post.body))
+    assert_equal({ "prompt" => "a fleet of triremes", "steps" => 4 }, JSON.parse(post.body))
   end
 
   test "refuses a model it has no settings for" do

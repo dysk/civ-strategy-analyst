@@ -3,13 +3,14 @@
 class ImageClient
   class Error < StandardError; end
 
-  DEFAULT_MODEL = "@cf/black-forest-labs/flux-1-schnell"
+  # A chronicle is drawn once in months, so the better model is worth its price.
+  DEFAULT_MODEL = "@cf/leonardo/lucid-origin"
 
   # What each model is sent beside the prompt. Lucid Origin documents no
   # default step count; FLUX.1 schnell is distilled to draw in four.
   MODELS = {
-    DEFAULT_MODEL => { steps: 4 },
-    "@cf/leonardo/lucid-origin" => { steps: 20 }
+    DEFAULT_MODEL => { steps: 20 },
+    "@cf/black-forest-labs/flux-1-schnell" => { steps: 4 }
   }.freeze
 
   def initialize(model: DEFAULT_MODEL, account_id: ENV.fetch("CLOUDFLARE_ACCOUNT_ID"),
