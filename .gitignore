@@ -34,3 +34,6 @@
 /reports/*
 !/reports/.keep
 
+
+# Generated chronicle illustrations (tied to chronicles in the local database)
+/storage/illustrations/
