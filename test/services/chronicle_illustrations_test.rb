@@ -75,7 +75,21 @@ class ChronicleIllustrationsTest < ActiveSupport::TestCase
     assert_includes marker.prompt, "oil painting"
   end
 
+  # The chronicle LLM writes markers the way the prompt shows them, so the
+  # prompt's examples must be markers this class reads.
+  test "the chronicle prompt shows a marker the parser reads" do
+    refute_empty markers_in(chronicle_prompt)
+  end
+
+  test "the markers the chronicle prompt shows name an era the styles know, or none" do
+    eras = markers_in(chronicle_prompt).filter_map(&:era)
+
+    assert eras.all? { |era| ChronicleIllustrations::STYLES.key?(era) }, "unknown eras in the prompt: #{eras.inspect}"
+  end
+
   private
 
   def markers_in(content) = ChronicleIllustrations.new(content).markers
+
+  def chronicle_prompt = File.read(ChronicleGame::PROMPT_PATH)
 end

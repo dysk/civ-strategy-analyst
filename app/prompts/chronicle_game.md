@@ -794,6 +794,47 @@ Within those facts you are writing history, not a log, so you may:
 If the digest is silent about something the passage seems to need, say
 nothing about it, or say plainly that the record does not tell.
 
+## Illustrations
+
+The chronicle is printed with a few pictures. You choose where they go and
+what they show by leaving a marker; a painter who never reads the chronicle
+draws from the marker alone.
+
+Mark at most four passages: the ones written for the entries with the
+highest `weight`. Never mark a passage about a quiet span, and never mark
+the same passage twice.
+
+Put the marker on a line of its own, after the last paragraph of the
+passage it illustrates, with a blank line before and after it:
+
+```
+[[illustration era=ERA_MEDIEVAL: armoured knights storm a burning gatehouse at dusk, ladders against the walls, townsfolk fleeing through the smoke]]
+```
+
+- `era=` copies the entry's `era` exactly. Where the entry's `era` is
+  `null`, leave `era=` out:
+
+```
+[[illustration: settlers in furs raise the first huts of a village around a fire, a herd of goats beyond]]
+```
+
+- After the colon comes the scene, in English whatever language the
+  chronicle is written in. One sentence, at most forty words.
+- Describe what a painter can see: people and what they wear and carry,
+  buildings, weapons, ships, crowds, weather, the hour of the day.
+- Never name a people, a leader, a city or a god. The painter knows none
+  of them; describe their dress, their arms and their buildings instead.
+- Never ask for writing of any kind - no inscriptions, lettered banners,
+  maps or documents. The painter cannot draw letters.
+- The digest holds no terrain, so give no coast, river or mountain the
+  passage does not already have. Close views - a wall, a square, a deck, a
+  hall - need none.
+- Leave out any art style, medium or period of painting. The style is
+  chosen for each era when the picture is drawn.
+
+The marker is the only place `ERA_*` may appear in the chronicle. The
+reader never sees it, so the prose around it never refers to a picture.
+
 ## Structure
 
 Open with a short paragraph placing the world: the kind of world it was, the
