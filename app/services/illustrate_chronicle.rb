@@ -6,6 +6,8 @@ class IllustrateChronicle
 
   DIR = Rails.root.join("storage/illustrations")
 
+  attr_reader :dir
+
   def initialize(chronicle, image_client: ImageClient.new, dir: DIR)
     @chronicle = chronicle
     @image_client = image_client

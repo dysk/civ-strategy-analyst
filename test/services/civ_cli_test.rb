@@ -167,6 +167,54 @@ class CivCliTest < ActiveSupport::TestCase
     assert_match(/Game #999999 not found/, @err.string)
   end
 
+  test "illustrate draws the chronicle's images and prints how many and where" do
+    chronicle = chronicle_with(ILLUSTRATED_CONTENT)
+
+    Dir.mktmpdir do |dir|
+      status = cli(image_client: StubImageClient.new).run([ "illustrate", chronicle.id.to_s, "--dir", dir ])
+
+      assert_equal 0, status
+      assert_match(/2 illustrations saved to #{Regexp.escape(File.join(dir, chronicle.id.to_s))}/, @out.string)
+    end
+  end
+
+  test "illustrate reports each failed image on stderr and fails" do
+    chronicle = chronicle_with(ILLUSTRATED_CONTENT)
+
+    Dir.mktmpdir do |dir|
+      status = cli(image_client: StubImageClient.new(failing: "triremes"))
+        .run([ "illustrate", chronicle.id.to_s, "--dir", dir ])
+
+      assert_equal 1, status
+    end
+
+    assert_match(/Illustration 1 failed: Workers AI answered 500/, @err.string)
+  end
+
+  test "illustrate says so when the chronicle marks no illustrations" do
+    chronicle = chronicle_with("For a generation the borders did not move.")
+
+    Dir.mktmpdir do |dir|
+      assert_equal 0, cli(image_client: StubImageClient.new).run([ "illustrate", chronicle.id.to_s, "--dir", dir ])
+    end
+
+    assert_match(/Chronicle ##{chronicle.id} marks no illustrations/, @out.string)
+  end
+
+  test "illustrate without a chronicle id prints usage to stderr and fails" do
+    status = cli.run([ "illustrate" ])
+
+    assert_equal 1, status
+    assert_match(/Usage: civ illustrate/, @err.string)
+  end
+
+  test "illustrate with an unknown chronicle id reports not found" do
+    status = cli.run([ "illustrate", "999999" ])
+
+    assert_equal 1, status
+    assert_match(/Chronicle #999999 not found/, @err.string)
+  end
+
   test "list prints a message when there are no games" do
     Game.destroy_all
 
@@ -190,8 +238,31 @@ class CivCliTest < ActiveSupport::TestCase
 
   private
 
-  def cli(llm_client: nil)
-    CivCli.new(out: @out, err: @err, llm_client: llm_client)
+  ILLUSTRATED_CONTENT = <<~TEXT
+    [[illustration era=ERA_CLASSICAL: a fleet of triremes leaving harbour]]
+
+    [[illustration era=ERA_MEDIEVAL: a cathedral rising over a walled town]]
+  TEXT
+
+  def chronicle_with(content)
+    Game.create!(name: "Illustrated CLI Game").chronicles.create!(model: "test-model", content: content)
+  end
+
+  def cli(llm_client: nil, image_client: nil)
+    CivCli.new(out: @out, err: @err, llm_client: llm_client, image_client: image_client)
+  end
+
+  # Fails the prompts that mention the given scene.
+  class StubImageClient
+    def initialize(failing: nil)
+      @failing = failing
+    end
+
+    def call(prompt:)
+      raise ImageClient::Error, "Workers AI answered 500" if @failing && prompt.include?(@failing)
+
+      "image"
+    end
   end
 
   class StubLlmClient

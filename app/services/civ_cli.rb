@@ -1,10 +1,11 @@
 require "optparse"
 
 class CivCli
-  def initialize(out: $stdout, err: $stderr, llm_client: nil)
+  def initialize(out: $stdout, err: $stderr, llm_client: nil, image_client: nil)
     @out = out
     @err = err
     @llm_client = llm_client
+    @image_client = image_client
   end
 
   def run(argv)
@@ -14,9 +15,10 @@ class CivCli
     when "import" then import(rest)
     when "analyze" then analyze(rest)
     when "chronicle" then chronicle(rest)
+    when "illustrate" then illustrate(rest)
     when "list" then list(rest)
     else
-      @err.puts "Unknown command: #{command.inspect}. Usage: civ import|analyze|chronicle|list"
+      @err.puts "Unknown command: #{command.inspect}. Usage: civ import|analyze|chronicle|illustrate|list"
       1
     end
   end
@@ -87,6 +89,40 @@ class CivCli
     chronicle = ChronicleGame.new(game, **options).call
     @out.puts "Chronicle saved to #{chronicle.path} (model: #{chronicle.model})#{usage_summary(chronicle)}"
     0
+  end
+
+  def illustrate(args)
+    options = {}
+    parser = OptionParser.new do |o|
+      o.banner = "Usage: civ illustrate CHRONICLE_ID [--dir DIR]"
+      o.on("--dir DIR", "Where to save the images (default: storage/illustrations)") { |v| options[:dir] = v }
+    end
+
+    chronicle = find_chronicle(parser, args) or return 1
+
+    options[:image_client] = @image_client if @image_client
+    illustrator = IllustrateChronicle.new(chronicle, **options)
+    report_illustrations(chronicle, illustrator.dir, illustrator.call)
+  end
+
+  def find_chronicle(parser, args)
+    chronicle_id = parser.parse!(args).first
+    return usage_error(parser) && nil if chronicle_id.nil?
+
+    chronicle = Chronicle.find_by(id: chronicle_id)
+    @err.puts "Chronicle ##{chronicle_id} not found." if chronicle.nil?
+    chronicle
+  end
+
+  def report_illustrations(chronicle, dir, result)
+    if result.paths.empty? && result.failures.empty?
+      @out.puts "Chronicle ##{chronicle.id} marks no illustrations."
+      return 0
+    end
+
+    @out.puts "#{result.paths.size} #{"illustration".pluralize(result.paths.size)} saved to #{dir}"
+    result.failures.each { |index, message| @err.puts "Illustration #{index} failed: #{message}" }
+    result.failures.empty? ? 0 : 1
   end
 
   # Both reporting commands take a game id and fail the same two ways.
