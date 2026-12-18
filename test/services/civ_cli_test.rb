@@ -201,6 +201,14 @@ class CivCliTest < ActiveSupport::TestCase
     assert_match(/Chronicle ##{chronicle.id} marks no illustrations/, @out.string)
   end
 
+  test "illustrate refuses an image model it has no settings for" do
+    chronicle = chronicle_with(ILLUSTRATED_CONTENT)
+
+    status = cli.run([ "illustrate", chronicle.id.to_s, "--model", "@cf/unknown/model" ])
+
+    assert_equal [ 1, true ], [ status, @err.string.include?("Unknown image model \"@cf/unknown/model\"") ]
+  end
+
   test "illustrate without a chronicle id prints usage to stderr and fails" do
     status = cli.run([ "illustrate" ])
 

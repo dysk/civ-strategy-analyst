@@ -3,18 +3,26 @@
 class ImageClient
   class Error < StandardError; end
 
-  MODEL = "@cf/black-forest-labs/flux-1-schnell"
-  STEPS = 4
+  DEFAULT_MODEL = "@cf/black-forest-labs/flux-1-schnell"
 
-  def initialize(account_id: ENV.fetch("CLOUDFLARE_ACCOUNT_ID"), api_token: ENV.fetch("CLOUDFLARE_API_TOKEN"),
-                 post: Net::HTTP.method(:post))
+  # What each model is sent beside the prompt. Lucid Origin documents no
+  # default step count; FLUX.1 schnell is distilled to draw in four.
+  MODELS = {
+    DEFAULT_MODEL => { steps: 4 },
+    "@cf/leonardo/lucid-origin" => { steps: 20 }
+  }.freeze
+
+  def initialize(model: DEFAULT_MODEL, account_id: ENV.fetch("CLOUDFLARE_ACCOUNT_ID"),
+                 api_token: ENV.fetch("CLOUDFLARE_API_TOKEN"), post: Net::HTTP.method(:post))
+    @settings = MODELS.fetch(model) { raise ArgumentError, "Unknown image model #{model.inspect}" }
+    @model = model
     @account_id = account_id
     @api_token = api_token
     @post = post
   end
 
   def call(prompt:)
-    response = @post.call(uri, { prompt: prompt, steps: STEPS }.to_json, headers)
+    response = @post.call(uri, { prompt: prompt, **@settings }.to_json, headers)
     raise Error, failure_message(response) unless response.code.start_with?("2")
 
     Base64.decode64(JSON.parse(response.body).dig("result", "image"))
@@ -22,7 +30,7 @@ class ImageClient
 
   private
 
-  def uri = URI("https://api.cloudflare.com/client/v4/accounts/#{@account_id}/ai/run/#{MODEL}")
+  def uri = URI("https://api.cloudflare.com/client/v4/accounts/#{@account_id}/ai/run/#{@model}")
 
   def headers = { "Authorization" => "Bearer #{@api_token}", "Content-Type" => "application/json" }
 

@@ -93,16 +93,25 @@ class CivCli
 
   def illustrate(args)
     options = {}
+    model = nil
     parser = OptionParser.new do |o|
-      o.banner = "Usage: civ illustrate CHRONICLE_ID [--dir DIR]"
+      o.banner = "Usage: civ illustrate CHRONICLE_ID [--dir DIR] [--model #{ImageClient::MODELS.keys.join("|")}]"
       o.on("--dir DIR", "Where to save the images (default: storage/illustrations)") { |v| options[:dir] = v }
+      o.on("--model MODEL", "Workers AI model to draw with (default: #{ImageClient::DEFAULT_MODEL})") { |v| model = v }
     end
 
     chronicle = find_chronicle(parser, args) or return 1
+    return unknown_model(model) if model && !ImageClient::MODELS.key?(model)
 
-    options[:image_client] = @image_client if @image_client
+    image_client = @image_client || (model && ImageClient.new(model: model))
+    options[:image_client] = image_client if image_client
     illustrator = IllustrateChronicle.new(chronicle, **options)
     report_illustrations(chronicle, illustrator.dir, illustrator.call)
+  end
+
+  def unknown_model(model)
+    @err.puts "Unknown image model #{model.inspect}. Known: #{ImageClient::MODELS.keys.join(", ")}"
+    1
   end
 
   def find_chronicle(parser, args)
