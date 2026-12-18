@@ -50,6 +50,10 @@ roughly $0.31 on `claude-opus-5-5` (the default) and $0.15 on
 `claude-sonnet-5` — cheap enough that the model is chosen on the quality of
 the report, not the bill.
 
+Chronicle illustrations are drawn with Cloudflare Workers AI and need
+`CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; see
+`docs/chronicle-illustrations.md`.
+
 Without an API key, everything except actually calling an LLM works fine
 (import, the projections, the CLI, the UI) — `AnalyzeGame`'s test suite stubs
 the LLM client, so `bin/rails test` never needs network access either.
@@ -177,9 +181,20 @@ a sentence. Each entry also carries the era the most advanced civilization had
 reached by then, and the prompt shifts the chronicler's voice era by era —
 stone-cut annals early, a newsreel by the modern age.
 
-The chronicle is a piece of writing, not a record of the game, so it is
-written to `reports/chronicle-<game>-<timestamp>.md` and nothing is saved to
-the database.
+The chronicle is saved as the game's newest `Chronicle` row, shown at
+`/games/GAME_ID/chronicles`, and also written to
+`reports/chronicle-<game>-<timestamp>.md`.
+
+**Illustrate a chronicle:**
+
+```sh
+bin/civ illustrate CHRONICLE_ID [--model @cf/leonardo/lucid-origin|@cf/black-forest-labs/flux-1-schnell] [--dir DIR]
+```
+
+Draws a picture for each illustration marker the chronicle left at its
+heaviest passages and saves it under `storage/illustrations/`; the chronicle
+page shows each one in place of its marker. Lucid Origin is the default.
+Setup, models and costs are in `docs/chronicle-illustrations.md`.
 
 **List imported games:**
 
