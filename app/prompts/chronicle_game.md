@@ -822,14 +822,35 @@ passage it illustrates, with a blank line before and after it:
   chronicle is written in. One sentence, at most forty words.
 - Describe what a painter can see: people and what they wear and carry,
   buildings, weapons, ships, crowds, weather, the hour of the day.
+- Put the most important thing first. The painter gives the opening words
+  the most weight and may drop the last ones.
+- Show damage by what it leaves behind, never by an adjective. "A broken
+  spire" is drawn whole; "a spire snapped off halfway, its stump
+  blackened" is not. Rubble heaps, roofless walls, shell craters, charred
+  beams, smoke from gutted houses.
+- Give every machine two or three visible traits rather than its name
+  alone. "Armoured cars" come out as ordinary motor cars; "boxy riveted
+  armoured cars with a machine-gun turret" do not.
+- Never put a unit name from the rules into the scene; `unit_names` is for
+  the prose. The painter reads "landship" as a ship on land. Describe the
+  machine and anchor it in the real world's history instead: "a rhomboid
+  tank of the First World War, its tracks wrapped around its sides".
+  Real-world periods - Napoleonic, First World War, 1950s - are allowed in
+  the scene and nowhere else, since the reader never sees it.
 - Never name a people, a leader, a city or a god. The painter knows none
   of them; describe their dress, their arms and their buildings instead.
-- Never ask for writing of any kind - no inscriptions, lettered banners,
-  maps or documents. The painter cannot draw letters.
+- Never ask for writing, and never for a thing that carries it in life:
+  placards, signs, posters, banners with devices, maps, documents, books,
+  number plates, shop fronts, markings painted on vehicles. The painter
+  fills such things with false letters. Show the act without the object -
+  delegates on their feet with raised hands, not delegates raising
+  placards.
+- Never write "no text" or any other negative into the scene. The painter
+  reads every word it is given as something to draw.
 - The digest holds no terrain, so give no coast, river or mountain the
   passage does not already have. Close views - a wall, a square, a deck, a
   hall - need none.
-- Leave out any art style, medium or period of painting. The style is
+- Leave out any art style, medium or school of painting. The style is
   chosen for each era when the picture is drawn.
 
 The marker is the only place `ERA_*` may appear in the chronicle. The

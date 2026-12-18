@@ -8,7 +8,7 @@ class ChronicleIllustrations
 
   ANCIENT_STYLE = "ancient fresco, mosaic, muted earth pigments"
   FALLBACK_STYLE = "oil painting, chiaroscuro"
-  MODERN_STYLE = "archival photograph, propaganda poster"
+  MODERN_STYLE = "archival photograph, film grain, muted tones"
   STYLES = {
     "ERA_CLASSICAL" => ANCIENT_STYLE,
     "ERA_MEDIEVAL" => "illuminated manuscript, gold leaf, flat perspective",
