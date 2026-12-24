@@ -39,9 +39,8 @@ class ChronicleSpine
 
   # A battle that broke nobody's army is texture, the same weight as a
   # spy's death; one that did reads the way a border city falling does.
-  # Every battle with a side to blame stays in the chronicle - only an
-  # entry of its own is earned. See chronicled_battles for the one kind
-  # dropped outright: a cluster with no attacker named at all.
+  # Every battle stays in the chronicle - only an entry of its own is
+  # earned.
   BATTLE_WEIGHTS = { decisive: ANCHOR_WEIGHT }.freeze
 
   # A war is worth what it cost. A declaration nobody acted on is an act of
@@ -273,9 +272,6 @@ class ChronicleSpine
     natural + golden
   end
 
-  # A capital, or a city that stood for a fifth of its owner's people
-  # before it fell, is a major loss; anything smaller is a border town.
-  # Nil where no city snapshot places the city, leaving the weight flat.
   # A spy's death and a coup's outcome are rare enough to be worth telling but
   # never worth an entry of their own - light on purpose, so they can only
   # ever join a heavier moment nearby.
@@ -299,6 +295,9 @@ class ChronicleSpine
 
   def espionage = @espionage ||= Espionage.for(@game)
 
+  # A capital, or a city that stood for a fifth of its owner's people
+  # before it fell, is a major loss; anything smaller is a border town.
+  # Nil where no city snapshot places the city, leaving the weight flat.
   def capture_scale(event)
     return :major if event.payload["capital"]
 
