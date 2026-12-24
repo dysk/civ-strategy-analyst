@@ -317,6 +317,7 @@ class DigestBuilder
 
     {
       wars: wars_with_ties(detector.wars),
+      battles: detector.attributed_battles,
       buffer_city_losses: detector.buffer_city_losses,
       influence_level_reached: detector.influence_level_reached,
       cultural_victory_imminent: detector.cultural_victory_imminent,

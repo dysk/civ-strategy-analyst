@@ -441,6 +441,26 @@ class DigestBuilderTest < ActiveSupport::TestCase
     )
   end
 
+  # A war's theatre says where it was fought and never when.
+  test "key moments date and place a battle, and name who inflicted its losses" do
+    event("Greece", "city_founded", 1, city: "Athens", x: 10, y: 10)
+    8.times { event("Greece", "unit_created", 1, unit: "UNIT_SPEARMAN") }
+    2.times { fell("Greece", 40, cause: "killed", killer: "Rome", confidence: "confirmed") }
+    fell("Greece", 43, cause: "killed", killer: "Barbarians", confidence: "inferred")
+
+    assert_equal({ type: :battle, city: "Athens", turn: 40, from_turn: 40, to_turn: 43,
+                   losses: { "Greece" => 3 }, attackers: { "Greece" => { "Rome" => 2 } }, scale: :decisive },
+                 DigestBuilder.new(@game).call[:key_moments][:battles].sole)
+  end
+
+  # Nobody can say whether such a cluster was one fight, or whom it was against.
+  test "key moments leave out a battle in which the record names no killer" do
+    event("Greece", "city_founded", 1, city: "Athens", x: 10, y: 10)
+    3.times { fell("Greece", 40, cause: "killed", killer: "Barbarians", confidence: "inferred") }
+
+    assert_equal [], DigestBuilder.new(@game).call[:key_moments][:battles]
+  end
+
   test "a city-state timeline keeps only friendship when the alliance spans carry the rest" do
     event(nil, "city_state_snapshot", 5, city_state: "Geneva",
           relations: [ { "civ" => "Rome", "influence" => 10, "per_turn" => -1.0 } ])
@@ -919,6 +939,10 @@ class DigestBuilderTest < ActiveSupport::TestCase
 
   def lekmod_digest
     DigestBuilder.new(@game, lekmod_version: "1.5", lekmod_root: LEKMOD_FIXTURES_ROOT).call
+  end
+
+  def fell(civ, turn, **reconciled)
+    event(civ, "unit_lost", turn, unit: "UNIT_SPEARMAN", x: 10, y: 10, **reconciled)
   end
 
   def snapshot(civ, turn, **metrics)

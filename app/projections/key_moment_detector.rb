@@ -435,6 +435,14 @@ class KeyMomentDetector
     Battles.for(@game).all.map { |battle| battle.merge(scale: battle_scale(battle)) }
   end
 
+  # The battles page stays generous on purpose - every detected cluster, blamed
+  # or not. A narrative can't: a battle with no attacker at all has nothing to
+  # tell beyond the record's own silence. One blamed loss out of several is a
+  # different battle - a side to name - so only one with none at all is dropped.
+  def attributed_battles
+    battles.select { |battle| battle[:attackers].any? }
+  end
+
   def citadel_built(event)
     plot = event.payload.values_at("x", "y")
     place = TileOwnership.for(@game).owner(plot, turn: event.turn) if plot.all?

@@ -164,16 +164,7 @@ class ChronicleSpine
       detector.leader_changes + detector.cultural_victory_imminent + detector.science_victory_imminent +
       detector.diplomatic_victory_imminent + detector.apollo_completions + detector.spaceship_part_assemblies +
       detector.players_declared_irrelevant + detector.wonder_races_lost + detector.wonder_races +
-      detector.great_people_first_of_kind + detector.great_people_lost + detector.citadels_built + chronicled_battles
-  end
-
-  # The battles page stays generous on purpose - every detected cluster, blamed
-  # or not. The chronicle can't: a battle with no attacker at all has nothing
-  # to tell beyond the record's own silence, not worth even a background
-  # clause. One blamed loss out of several is a different battle - a side to
-  # name - so only a battle with none at all is dropped.
-  def chronicled_battles
-    @detector.battles.select { |battle| battle[:attackers].any? }
+      detector.great_people_first_of_kind + detector.great_people_lost + detector.citadels_built + detector.attributed_battles
   end
 
   # The chronicle is told the shape of a war's losses, never their size,

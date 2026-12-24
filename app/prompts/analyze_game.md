@@ -695,6 +695,27 @@ beliefs for yields on kills (several Honor policies, some Autocracy tenets
 and beliefs). With those, an even trade of units can profit one side.
 Without them, a war that took no city is attrition for both.
 
+**`battles`.** Clusters of at least three soldiers' deaths near one `city`,
+from `from_turn` to `to_turn`. `theatre` says where a war was fought and
+these say when, so use them to date the turn a front broke and to set a
+defeat beside a city's fall, an upgrade or a rush.
+
+- `losses` counts the soldiers each side lost in that battle. A war's `toll`
+  already holds the ones an enemy in that war inflicted, so never add the
+  two together.
+- `attackers` gives, per losing side, who inflicted its losses and how
+  many. Where that falls short of `losses`, the rest have no known killer.
+  Give the number you have and blame nobody for the others.
+- `scale: decisive` means one side lost at least three soldiers and a
+  quarter of its army. With a null `scale` the losses were lighter or the
+  army's size is unknown, so give it a clause at most.
+- `city` is the city whose land the soldiers fell on, or the nearest one.
+  It does not mean the city was besieged or defended. Only a capture in
+  `timelines.<civ>.cities` says the city fell.
+- The list holds only battles with a named killer, and the record often
+  misses kills made by an AI. A war or a stretch of turns without a battle
+  here is not proof that nobody fought.
+
 **`buffer_city_losses`.** A corridor city changing hands: `civ` (the owner
 who lost it), `captured_by`, `against` (the rival it was settled to hold
 off) and `city`. The two can differ. The turns between this and the
