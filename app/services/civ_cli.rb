@@ -21,6 +21,9 @@ class CivCli
       @err.puts "Unknown command: #{command.inspect}. Usage: civ import|analyze|chronicle|illustrate|list"
       1
     end
+  rescue LlmClient::Error => error
+    @err.puts error.message
+    1
   end
 
   private

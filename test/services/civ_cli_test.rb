@@ -104,6 +104,20 @@ class CivCliTest < ActiveSupport::TestCase
     assert_no_match(/tokens/, @out.string)
   end
 
+  test "analyze reports an unfinished answer and saves nothing" do
+    game = Game.create!(name: "Cut Short Game")
+
+    Dir.mktmpdir do |reports_dir|
+      status = cli(llm_client: FailingLlmClient.new).run([ "analyze", game.id.to_s, "--reports-dir", reports_dir ])
+
+      assert_equal 1, status
+      assert_empty Dir.children(reports_dir)
+    end
+
+    assert_match(/max_tokens/, @err.string)
+    assert_empty game.analyses
+  end
+
   test "analyze without a game id prints usage to stderr and fails" do
     status = cli.run([ "analyze" ])
 
@@ -151,6 +165,20 @@ class CivCliTest < ActiveSupport::TestCase
     end
 
     assert_no_match(/tokens/, @out.string)
+  end
+
+  test "chronicle reports an unfinished answer and saves nothing" do
+    game = Game.create!(name: "Cut Short Chronicle Game", game_speed: "GAMESPEED_QUICK")
+
+    Dir.mktmpdir do |reports_dir|
+      status = cli(llm_client: FailingLlmClient.new).run([ "chronicle", game.id.to_s, "--reports-dir", reports_dir ])
+
+      assert_equal 1, status
+      assert_empty Dir.children(reports_dir)
+    end
+
+    assert_match(/max_tokens/, @err.string)
+    assert_empty game.chronicles
   end
 
   test "chronicle without a game id prints usage to stderr and fails" do
@@ -270,6 +298,12 @@ class CivCliTest < ActiveSupport::TestCase
       raise ImageClient::Error, "Workers AI answered 500" if @failing && prompt.include?(@failing)
 
       "image"
+    end
+  end
+
+  class FailingLlmClient
+    def call(**)
+      raise LlmClient::Error, "The answer stopped at max_tokens"
     end
   end
 
