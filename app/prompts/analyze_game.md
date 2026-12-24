@@ -376,6 +376,10 @@ made of.
   ratio means upgrades or better units. Ratio up with power down means an
   army bled down to its best units.
 - A fleet drags the ratio down, since ships count at half.
+- No key says where a living military unit stands. Army figures and rosters
+  cover the whole empire, so never call a city undefended, ungarrisoned or
+  guarded. Say how the two armies compared and whether a corridor city
+  stood in the way.
 
 Gold is military potential in reserve. It upgrades and buys units within a
 turn or two. A high `army_power` with an empty treasury can replace losses
@@ -790,8 +794,24 @@ Moments. A near miss is supporting colour for a verdict only when the
 broader research order points the same way. Never claim a beeline the
 research order contradicts.
 
-The `marker` names a payoff and is not always accurate:
+The `marker` names a payoff and is not always accurate. Unit types appear
+only in the `forces` of a war, so where a civilization fought none after a
+military rush, say the digest does not show what it built with the tech.
 
+- `crossbows` (Machinery) brings the Crossbowman, which outshoots the
+  Composite Bowman by a wide margin and wears down Pikemen from two tiles
+  away. It serves a defender as well as an attacker, so read the wars that
+  followed before calling it aggression.
+- `frigates` (Navigation) brings the Frigate, a ranged ship that can shell
+  coastal cities, and the Privateer, the melee ship that can take them. It
+  matters only where there are coasts to attack or defend.
+- `battleships` (Electronics) is three payoffs in one tech: the Battleship,
+  which shells from three tiles, the Carrier, which takes aircraft to sea,
+  and Infantry, the era's core land unit. Name the one it was after
+  only where a war's `forces` show it.
+- `stealth_bombers` (Stealth) brings a bomber that strikes at twice the
+  range of the ordinary Bomber. It comes so late that it can finish a war
+  or break a leader but seldom builds a lead.
 - `artillery_cavalry` unlocks only Artillery. No cavalry unit sits on
   Dynamite, so never mention cavalry. Artillery (range 3 against a
   Cannon's 2) is a siege unit. Paired with Cavalry already researched
