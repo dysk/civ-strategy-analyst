@@ -170,7 +170,43 @@ class PlayerTimelineTest < ActiveSupport::TestCase
     event("Rome", "golden_age_started", 55)
 
     assert_equal [ { turn: 50, era: "ERA_CLASSICAL" } ], timeline.eras("Rome")
-    assert_equal [ { turn: 55 } ], timeline.golden_ages("Rome")
+    assert_equal [ { turn: 55, turn_end: nil } ], timeline.golden_ages("Rome")
+  end
+
+  # The DLL calls PlayerSetGoldenAge when an age begins and again when it
+  # ends, and the logger names both golden_age_started. Tibet's turns in
+  # india-diplo, with golden_age_turns confirming which is which.
+  test "golden_ages reads every second event as the end of the age before it" do
+    [ 18, 26, 57, 65 ].each { |turn| event("Tibet", "golden_age_started", turn) }
+
+    assert_equal(
+      [ { turn: 18, turn_end: 26 }, { turn: 57, turn_end: 65 } ],
+      timeline.golden_ages("Tibet")
+    )
+  end
+
+  test "golden_ages leaves an age still running at the end of the log without an end" do
+    [ 18, 26, 57 ].each { |turn| event("Tibet", "golden_age_started", turn) }
+
+    assert_equal({ turn: 57, turn_end: nil }, timeline.golden_ages("Tibet").last)
+  end
+
+  # Austria's turn 153 in babylon-domination.
+  test "golden_ages separates an age from one begun the turn it ended" do
+    [ 145, 153, 153, 159 ].each { |turn| event("Austria", "golden_age_started", turn) }
+
+    assert_equal(
+      [ { turn: 145, turn_end: 153 }, { turn: 153, turn_end: 159 } ],
+      timeline.golden_ages("Austria")
+    )
+  end
+
+  test "golden_ages pairs each civ's events apart from its rivals'" do
+    event("Rome", "golden_age_started", 10)
+    event("Greece", "golden_age_started", 12)
+    event("Rome", "golden_age_started", 18)
+
+    assert_equal [ { turn: 10, turn_end: 18 } ], timeline.golden_ages("Rome")
   end
 
   test "great_people reads an untargeted expend as the kind's instant use" do
@@ -341,6 +377,14 @@ class PlayerTimelineTest < ActiveSupport::TestCase
   test "great_people reads an artist expended with no golden age that turn as a great work" do
     event("Rome", "great_person_expended", 40, great_person: "UNIT_ARTIST")
     event("Rome", "golden_age_started", 41)
+
+    assert_equal :great_work, timeline.great_people("Rome").first[:action]
+  end
+
+  test "great_people reads an artist expended the turn a golden age ended as a great work" do
+    event("Rome", "golden_age_started", 32)
+    event("Rome", "golden_age_started", 40)
+    event("Rome", "great_person_expended", 40, great_person: "UNIT_ARTIST")
 
     assert_equal :great_work, timeline.great_people("Rome").first[:action]
   end

@@ -104,9 +104,7 @@ class PlayerTimeline
   end
 
   def golden_ages(civ)
-    of_type("golden_age_started").select { |e| e.civ == civ }.map do |e|
-      { turn: e.turn }
-    end
+    GoldenAges.for(@game).for_civ(civ).map { |age| age.except(:civ) }
   end
 
   def buildings(civ)
@@ -312,21 +310,21 @@ class PlayerTimeline
   end
 
   # A golden age leaves nothing on the expend that began it, so it is
-  # claimed by (turn, civ) coincidence the way a planted improvement is. 13
-  # of the 31 artist expends across the logs share a turn with one, against
-  # a 3.6% chance of a golden age starting on any given civ-turn, so the
-  # coincidence is the artist's doing in nearly all of them. Each
-  # golden_age_started is claimed once and by one expend, so two artists and
-  # one age give one golden_age and one great_work.
+  # claimed by (turn, civ) coincidence the way a planted improvement is. 9
+  # of the 24 artist expends across three logs share a turn with one, against
+  # a 2.1% chance of a golden age starting on any given civ-turn, so the
+  # coincidence is the artist's doing in nearly all of them. Each age is
+  # claimed once and by one expend, so two artists and one age give one
+  # golden_age and one great_work.
   def golden_age_claims(civ)
     @golden_age_claims ||= {}
     @golden_age_claims[civ] ||= begin
-      ages = of_type("golden_age_started").select { |e| e.civ == civ }.group_by(&:turn)
+      begun = golden_ages(civ).map { |age| age[:turn] }.tally
 
       golden_age_candidates(civ).flat_map do |turn, expends|
         expends
           .sort_by { |e| GOLDEN_AGE_UNITS.index(e.payload["great_person"]) }
-          .first(ages.fetch(turn, []).size)
+          .first(begun.fetch(turn, 0))
           .map(&:seq)
       end.to_set
     end

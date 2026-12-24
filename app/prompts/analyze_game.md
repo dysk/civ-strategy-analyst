@@ -489,27 +489,25 @@ and no verdict follows from it either way.
 
 **`eras`.** The turn each era was entered.
 
-**`golden_ages`.** The turn each golden age began, and nothing else. The
-log never records a turn one ended, so never name one. Use
+**`golden_ages`.** Each golden age with the `turn` it began and `turn_end`,
+the first turn it no longer ran, so 18 to 26 is eight turns. A null
+`turn_end` means it was still running when the log stopped. Use
 `lekmod.general_rules` for the effect, or describe a golden age as raised
 gold, culture and production. Long unhappy stretches and an absence of
 golden ages are usually one story.
 
-A golden age whose turn matches an artist expend in `great_people` was that
-artist's doing, and `game.golden_age_base_turns` is how long an artist's age
-runs at this game's speed before anything stretches it - a golden age keeps
-a pace of its own, so never work it out from the speed yourself.
-`lekmod.ideologies` and `lekmod.civilizations` hold what stretches it:
-Universal Suffrage and Persia's Achaemenid Legacy each by half, Chichen
-Itza likewise, Italy's Pittore starting a turn longer than an ordinary
-artist and reaching half again with Chichen Itza or Universal Suffrage but
-no further with both, Italy's Rinascimento adding to an age already
-running. Name the base where nothing stretches it. Where something
-does, say a civilization bought a longer age than its rivals did and what
-paid for it, and never add the modifiers up into a total - they interact,
-they cap, and the record cannot confirm the result. Where a second golden
-age began while the first was plausibly still running, say the two ran
-together and that the overlap is unsettled.
+A golden age whose `turn` matches an artist expend in `great_people` was
+that artist's doing. An artist spent while an age is already running only
+lengthens it, and the log records no event for that. Such an artist appears
+in `great_people` as a `great_work`, so where one falls inside an age, name
+both readings.
+
+`game.golden_age_base_turns` is how long an artist's age runs at this speed
+before anything stretches it. Where an age ran longer than its rivals' did,
+`lekmod.policies` and `lekmod.civilizations` hold what can stretch one, such
+as Universal Suffrage, Persia's Achaemenid Legacy, Chichen Itza, and Italy's
+Pittore and Rinascimento. State the length from the two turns, and never
+work it out from the modifiers, because they interact and cap.
 
 **`wonders`.** Each completed wonder with `city` and `class`. `world`
 wonders are unique and contested. `national` wonders race nobody, and most
@@ -1380,8 +1378,7 @@ becomes what would have kept the game going or made it worth finishing.
   civilizations, and do not add effects the data cannot show (morale,
   psychology, diplomatic mood). Speculation belongs in Counterfactuals.
 - Read policy and belief effects from `lekmod`, never from an ID or name.
-- Never read a direction off `x`/`y`, a name off a unit or spy ID, or a
-  duration off `golden_ages`.
+- Never read a direction off `x`/`y`, or a name off a unit or spy ID.
 - Espionage, deals, coups, counterspies, missionary uses and resource
   penalties are opportunities or reconstructions. Never present them as
   observed knowledge or causes.

@@ -291,6 +291,13 @@ class ChronicleSpineTest < ActiveSupport::TestCase
     assert_equal [ :golden_age ], spine.background.map { |moment| moment[:type] }
   end
 
+  test "a golden age ending is not told as another beginning" do
+    event("Rome", "golden_age_started", 100)
+    event("Rome", "golden_age_started", 108)
+
+    assert_equal [ 100 ], spine.background.map { |moment| moment[:turn] }
+  end
+
   test "a captured city's census dropout the following turn is not narrated a second time" do
     event(nil, "city_captured", 40, city: "Corinth", old_owner: "Greece", new_owner: "Rome")
     event("Greece", "city_destroyed", 41, city: "Corinth")

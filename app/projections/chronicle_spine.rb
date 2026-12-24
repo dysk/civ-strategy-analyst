@@ -277,7 +277,7 @@ class ChronicleSpine
       { type: :natural_wonder, turn: e.turn, civ: e.civ, wonder: e.payload["natural_wonder"] }
     end
 
-    golden = of_type("golden_age_started").map { |e| { type: :golden_age, turn: e.turn, civ: e.civ } }
+    golden = GoldenAges.for(@game).all.map { |age| { type: :golden_age, turn: age[:turn], civ: age[:civ] } }
 
     natural + golden
   end
