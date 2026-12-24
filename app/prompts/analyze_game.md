@@ -1309,6 +1309,23 @@ already under way from a war, a happiness collapse or a resource shortage.
 Never credit a source that had already vanished, and never blame one still
 intact.
 
+Go into these where the digest shows them:
+
+- Where city-state alliances carry a civilization's votes or yields, say how
+  it held them. Read `attribution` city-state by city-state: name those kept
+  by rigged elections and those whose large `unexplained` influence with no
+  rigs looks like bought alliances, with the figures.
+- Before explaining a `happiness_collapse`, compare its turns with the
+  cities founded or taken then and with the `outcome_turn` of every
+  resolution that touches happiness. Name every cause that fits. A shared
+  turn makes a cause a candidate, never a proven one.
+- Where a captured city stayed in the captor's hands, say what it yielded
+  afterwards, including any great people in `great_people_born` with that
+  `city`.
+- Where a counterspy has `kills`, say whose spies died in that city, how
+  many, and how sure the reading is. Do not claim what the dead spies would
+  have stolen.
+
 ## 4. Key Moments
 
 Narrate the most important moments and their significance to the outcome.
