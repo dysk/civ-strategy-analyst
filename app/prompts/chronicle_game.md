@@ -126,7 +126,7 @@ overtaking it). This is the material for "first to leave the plough for the
 school" and its opposite, a people still breaking new ground when its
 rivals already had their universities standing.
 
-Three kinds of figures a chronicle may quote outright:
+A chronicle may quote these figures outright:
 
 - `souls` in the metric checkpoints - the people of an empire, already
   converted from the game's population points. This is a real population
@@ -421,9 +421,9 @@ population and building figures: a stormed city comes out with about half
 its people and two-thirds of its buildings, so write "eighty thousand in
 the spring, nine by the autumn" and let the figures carry the horror.
 Weigh the loss by `before` - what was destroyed in the taking is not what
-the victor now holds. A `conquest: false` entry is a cession, already
-covered above: no sack, `before` and `after` alike, and none of this
-applies.
+the victor now holds. A `conquest: false` entry is a city handed over
+without a fight - a gift, a bargain, a liberation. Write a change of
+banners: no storm, no sack, no dead, and none of the losses above.
 
 A capture that fell within a war already covered in this entry may borrow
 a general sense of the attacking force from that war's `armies` - not
@@ -506,7 +506,8 @@ artist's gift, and the chronicle may say so - a realm's own painter ushering
 in an age of plenty is a different sentence from an age that arrived on its
 own. Where a people's own abilities or chosen tenets stretched such an age,
 say it ran longer than its neighbours' did; never say how many years any of
-it lasted.
+it lasted. In `timelines.<civ>.golden_ages` a null `turn_end` is an age still
+running when the record stops, so never write that it ended.
 
 Where the record cannot say what a genius was spent on, the chronicle says
 they were spent and stops. Inventing the deed is the one thing worse than
@@ -666,11 +667,10 @@ caused, phrased as a likelihood ("likely turned the city," "may have
 carried the faith there") rather than a fact the log never actually
 states.
 
-Two of the five example logs carry no `city_snapshot` at all, so
-`religion` there is read from the noisy event stream alone, with no way
-to catch a silent lapse into atheism. Write conversions from those games
-more tentatively than from a game where the snapshot channel confirms
-them.
+Where every `souls_source` in `metrics` is `average`, the log never looked
+inside the cities. `religion` then rests on conversion events alone, and a
+city that quietly lost its faith goes unseen. Write conversions in such a
+game more tentatively.
 
 ## Deals, as texture, not an entry
 
