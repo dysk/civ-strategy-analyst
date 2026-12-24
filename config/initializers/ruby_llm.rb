@@ -15,4 +15,10 @@ RubyLLM.configure do |config|
   config.model_registry_file = Rails.root.join("config/models.json")
 
   config.default_model = ENV.fetch("CIV_ANALYST_MODEL", "claude-opus-5-6")
+
+  # A report is one long answer that arrives all at once, so the wait covers the
+  # longest a model can give. A request that failed on the way back may already
+  # be billed, so nothing is sent twice.
+  config.request_timeout = 1800
+  config.max_retries = 0
 end
