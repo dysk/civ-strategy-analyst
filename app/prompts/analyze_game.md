@@ -891,8 +891,10 @@ Each entry in `contenders`:
 - `outcome` is `lost` (still building when another civ finished) or
   `abandoned` (switched away earlier, a change of plans rather than a
   cost).
-- `scale`, on lost contenders only, is `close` or `distant`. Close losses
-  are genuine races and belong in Key Moments.
+- `scale`, on lost contenders only, is `close` or `distant`. `close`
+  means the loser was at most four turns short or had sunk heavy production, so a
+  city that had only just started a quick build counts as close too. Read
+  `production_invested` and `turns_building` before calling it a real race.
 - A contender still building on the completion turn may have finished the
   same turn and lost a random tie-break.
 - `observed_from_turn`, `observed_turns` and `observed_by` say what it
@@ -1227,9 +1229,18 @@ A superlative ("leads in tech", "first to the Renaissance") is a claim
 about every civilization at that checkpoint. Check all of them and give
 the number it beats: "42 techs, ahead of Vietnam's 38, the most of any
 civilization". If you cannot name the second number, write the pairwise
-comparison instead. Name every civilization in a tie. Decide each lead
-once and keep the report consistent with it. Where a lead changed hands,
-say at which turn.
+comparison instead. Name every civilization in a tie.
+
+"The only", "never", "none of the others" and "most of the wonders" are
+superlatives too, about events across the whole game. Count the entries in
+every civilization's timeline, the winner's included, before writing one.
+A city count for settling takes only `founded` entries, and a share of the
+wonders compares `world` wonders over the same span of turns. Give the
+count beside the claim: "Egypt built 4 of the 11 world wonders finished by
+turn 90".
+
+Decide each lead once and keep the report consistent with it. Where a lead
+changed hands, say at which turn.
 
 # Report
 
@@ -1284,8 +1295,11 @@ intact.
 ## 4. Key Moments
 
 Narrate the most important moments and their significance to the outcome.
-Include every `research_rushes` entry with `rush: true`, every `close`
-wonder race loss, and every lost Great General.
+Include every `research_rushes` entry with `rush: true` and every lost Great
+General. Include a `close` wonder race loss only where the loser had sunk
+real production into it and the loss mattered, because its strategy leaned on
+that wonder or the timeline shows what the loss changed. Say which. Leave out
+the other races, and do not remark on kinds of moment that never happened.
 
 ## 5. Decisive Decisions
 
