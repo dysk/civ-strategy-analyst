@@ -418,7 +418,8 @@ class GameProjectionsControllerTest < ActionDispatch::IntegrationTest
     event(game, "Rome", "city_founded", 1, "city" => "Roma", "x" => 10, "y" => 10)
     3.times { event(game, "Rome", "unit_created", 1, "unit" => "UNIT_WARRIOR") }
     [ 40, 41, 42 ].each do |turn|
-      event(game, "Rome", "unit_lost", turn, "unit" => "UNIT_WARRIOR", "x" => 10, "y" => 10)
+      event(game, "Rome", "unit_lost", turn, "unit" => "UNIT_WARRIOR", "x" => 10, "y" => 10,
+            "killed_by" => "Greece")
     end
 
     get game_projections_url(game)

@@ -2168,7 +2168,13 @@ test baselines across several projections and is its own change. Until
 then `india-diplo`, `espionage-test` and `run-b-test` take every fallback
 path, which is what keeps them worth testing against.
 
-## Plan: what the barbarian inference is worth (implemented)
+## Plan: what the barbarian inference is worth (superseded)
+
+Superseded 2026-12-25. The premise below is wrong. `CvUnit::setDamage`
+reports a combat death whoever dealt it, and the losses left unexplained
+were mostly upgrades and units their owners disbanded. `UnitLosses` no
+longer reads `inferred` rows, so the coverage rule, `set_aside` and
+`MAX_INFERRED_PER_RECORDED` are gone.
 
 Status: **Implemented 2026-10-17.** Not a planned iteration — a defect
 found while explaining the figures the previous entry shipped.

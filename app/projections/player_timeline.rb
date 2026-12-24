@@ -349,8 +349,8 @@ class PlayerTimeline
 
   def unit_losses = @unit_losses ||= UnitLosses.for(@game)
 
-  # A reconciled log names which removals were expends, so a loss it kept
-  # is a loss. Without one, unit_lost fires for an expend too (UnitPrekill
+  # A reconciled log names which removals were expends and which were
+  # deaths. Where it names neither, unit_lost fires for an expend too (UnitPrekill
   # runs before the consuming effect), and a loss on the same turn as an
   # expend for this civ is read as that echo - the fallback, and wrong
   # where one great person was killed the same turn another was spent.

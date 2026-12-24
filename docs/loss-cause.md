@@ -3,6 +3,9 @@
 Execution plan for one feature. `docs/plan.md` keeps the project-wide
 iteration history; this file is the detailed plan for this change alone.
 
+The reading of `inferred` rows as barbarian kills is superseded. See "what
+the barbarian inference is worth" in `docs/plan.md`.
+
 ## Context
 
 `unit_lost` fires on every unit removal, whatever the reason — a combat

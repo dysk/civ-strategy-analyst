@@ -262,14 +262,6 @@ class KeyMomentsHelperTest < ActionView::TestCase
     assert_equal "Turn 140: England's Great General was killed by Netherlands", key_moment_sentence(moment)
   end
 
-  test "says when a great person's killer was named by elimination alone" do
-    moment = { type: :great_person_lost, turn: 140, civ: "England", great_person: "UNIT_MUSICIAN",
-               kind: :musician, killed_by: "Barbarians", confidence: :inferred }
-
-    assert_equal "Turn 140: England's Great Musician was killed by Barbarians (attributed by elimination)",
-                 key_moment_sentence(moment)
-  end
-
   test "narrates a citadel and the city it stands near" do
     moment = { type: :citadel_built, turn: 70, civ: "Rome", city: "Athens", located: :owned, ground_civ: "Greece" }
 

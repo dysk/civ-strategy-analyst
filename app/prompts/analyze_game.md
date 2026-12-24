@@ -449,14 +449,9 @@ became of each one:
   ground a planted improvement went on, or the ground a killed one fell on
   - and `located` grades the claim (`logged`, `owned`, `adjacent`,
   `nearest`).
-- `confidence` on a death says how the killer was established. `confirmed`
-  means a record named them. `inferred` means no record did and the name
-  follows by elimination, which in practice means barbarians. A death with
-  no `confidence` at all comes from a log whose losses were never
-  attributed, and there `disbanded` may be an unrecorded death rather than
-  a great person dismissed - never rest a verdict on a single disbandment
-  in such a game. Where `confidence` is present, `disbanded` means what it
-  says.
+- `killed` means a record names the killer. `disbanded` means the great
+  person left the map with neither a killer nor a use on record. That is
+  usually a dismissal, but never rest a verdict on a single one.
 - For an expended one, `action` is the choice. A scientist, engineer,
   merchant, prophet, musician, general or admiral can plant a permanent
   improvement: `academy`, `manufactory`, `customs_house`, `holy_site`,
@@ -704,17 +699,16 @@ defeat beside a city's fall, an upgrade or a rush.
   already holds the ones an enemy in that war inflicted, so never add the
   two together.
 - `attackers` gives, per losing side, who inflicted its losses and how
-  many. Where that falls short of `losses`, the rest have no known killer.
-  Give the number you have and blame nobody for the others.
+  many.
 - `scale: decisive` means one side lost at least three soldiers and a
   quarter of its army. With a null `scale` the losses were lighter or the
   army's size is unknown, so give it a clause at most.
 - `city` is the city whose land the soldiers fell on, or the nearest one.
   It does not mean the city was besieged or defended. Only a capture in
   `timelines.<civ>.cities` says the city fell.
-- The list holds only battles with a named killer, and the record often
-  misses kills made by an AI. A war or a stretch of turns without a battle
-  here is not proof that nobody fought.
+- Units lost far from any city join no battle, and some logs leave the list
+  empty altogether. A war without a battle here was not necessarily
+  bloodless, so check its `toll`.
 
 **`buffer_city_losses`.** A corridor city changing hands: `civ` (the owner
 who lost it), `captured_by`, `against` (the rival it was settled to hold
@@ -870,26 +864,9 @@ Other kinds lost this way belong inside the war that took them.
 
 ## barbarian_losses
 
-Per civilization: `losses` (units the barbarians took), `loss_types`, the
-`turns` they fell on, and `inferred` - how many of those losses no record
-attributed, leaving elimination to name the killer. `applicable: false`
-with `reason: no_attributed_losses` means this log's losses were never
-attributed, which is not the same as a game without barbarians. Never
-remark on its absence.
-
-`set_aside` holds the losses this tool refused to call barbarian kills.
-`war_dead` counts unattributed losses that fell inside one of this
-civilization's own wars, where the war explains them better than a raid
-does. `no_combat_record` counts every unattributed loss of a civilization
-whose own deaths the game's combat record barely names - that record is
-written from one machine's point of view, and where it misses a
-civilization, all of that civilization's war dead would otherwise arrive
-as barbarian kills. Both figures are this tool's caution rather than
-events: never report them as losses and never add them to anything.
-
-A large `no_combat_record` means the barbarian figure for that
-civilization cannot be read at all. Say nothing about what barbarians
-cost it, and never take its `losses: 0` for a quiet frontier.
+Per civilization: `losses` (units the barbarians killed or captured),
+`loss_types` and the `turns` they fell on. A civilization missing here lost
+nothing to them.
 
 Barbarians are terrain, not a rival. Never give them an intent, a strategy
 or a campaign, and never narrate a run of them as a war. A heavy early
@@ -897,9 +874,7 @@ toll is a start position that cost military production a safer one would
 not have asked for, and that is the only verdict it supports. A heavy
 toll on one civilization beside light ones on its neighbours is worth a
 clause wherever the report already explains that civilization's military
-spending. Most of a readable tally is still `inferred`: firm enough to set
-one civilization's losses against another's, too soft to hang a sentence
-on any single loss.
+spending.
 
 ## wonder_races
 

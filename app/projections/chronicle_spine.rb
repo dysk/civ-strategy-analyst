@@ -164,7 +164,7 @@ class ChronicleSpine
       detector.leader_changes + detector.cultural_victory_imminent + detector.science_victory_imminent +
       detector.diplomatic_victory_imminent + detector.apollo_completions + detector.spaceship_part_assemblies +
       detector.players_declared_irrelevant + detector.wonder_races_lost + detector.wonder_races +
-      detector.great_people_first_of_kind + detector.great_people_lost + detector.citadels_built + detector.attributed_battles
+      detector.great_people_first_of_kind + detector.great_people_lost + detector.citadels_built + detector.battles
   end
 
   # The chronicle is told the shape of a war's losses, never their size,

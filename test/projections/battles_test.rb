@@ -48,7 +48,7 @@ class BattlesTest < ActiveSupport::TestCase
   test "units upgraded near a city are not a battle" do
     founded("Rome", "Roma", 1, 10, 10)
     3.times do
-      lost("Rome", 40, 10, 10)
+      lost("Rome", 40, 10, 10, killed_by: nil)
       event("Rome", "unit_upgraded", 40, from: "UNIT_WARRIOR", to: "UNIT_SWORDSMAN")
     end
 
@@ -125,9 +125,9 @@ class BattlesTest < ActiveSupport::TestCase
 
   test "a death with no coordinates joins no battle" do
     founded("Rome", "Roma", 1, 10, 10)
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR")
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR")
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR")
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", killed_by: "Carthage")
 
     assert_empty battles
   end
@@ -199,39 +199,24 @@ class BattlesTest < ActiveSupport::TestCase
     assert_equal({ "Rome" => { "Greece" => 3 } }, battles.sole[:attackers])
   end
 
-  test "a battle leaves a loss out of the attacker tally when the record names no killer" do
-    founded("Rome", "Roma", 1, 10, 10)
-    lost("Rome", 40, 10, 10, killed_by: "Greece")
-    lost("Rome", 41, 10, 10)
-    lost("Rome", 42, 10, 10)
-
-    assert_equal({ "Rome" => { "Greece" => 1 } }, battles.sole[:attackers])
-  end
-
-  test "a battle with no attributed killer has an empty attacker tally" do
+  # The game names the killer in every combat death, so a removal without one
+  # was no fight - most often a unit its owner disbanded.
+  test "a unit nobody is recorded killing does not make up a battle" do
     founded("Rome", "Roma", 1, 10, 10)
     lost("Rome", 40, 10, 10)
     lost("Rome", 41, 10, 10)
-    lost("Rome", 42, 10, 10)
+    lost("Rome", 42, 10, 10, killed_by: nil)
 
-    assert_equal({}, battles.sole[:attackers])
+    assert_empty battles
   end
 
-  # The reconciler's by-elimination guess names Barbarians for any combat
-  # death unit_killed never recorded a killer for - which, per
-  # WarCasualties' own measurement, is disproportionately an AI kill
-  # misread as a raid rather than a real barbarian one. A battle should
-  # not repeat that guess as fact.
-  test "a battle leaves an inferred Barbarians guess out of the attacker tally" do
+  test "a killer the reconciler only guessed at does not make a battle" do
     founded("Rome", "Roma", 1, 10, 10)
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10,
-                                    cause: "killed", killer: "Barbarians", confidence: "inferred")
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10,
-                                    cause: "killed", killer: "Barbarians", confidence: "inferred")
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10,
-                                    cause: "killed", killer: "Barbarians", confidence: "inferred")
+    3.times do
+      lost("Rome", 40, 10, 10, killed_by: nil, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    end
 
-    assert_equal({}, battles.sole[:attackers])
+    assert_empty battles
   end
 
   test "a battle still trusts a confirmed Barbarians kill" do
@@ -267,8 +252,8 @@ class BattlesTest < ActiveSupport::TestCase
     event(civ, "city_founded", turn, city: city, x: x, y: y)
   end
 
-  def lost(civ, turn, x, y, unit: "UNIT_WARRIOR", **extra)
-    event(civ, "unit_lost", turn, unit: unit, x: x, y: y, **extra)
+  def lost(civ, turn, x, y, unit: "UNIT_WARRIOR", killed_by: "Carthage", **extra)
+    event(civ, "unit_lost", turn, unit: unit, x: x, y: y, killed_by: killed_by, **extra)
   end
 
   def event(civ, event_type, turn, **extra)

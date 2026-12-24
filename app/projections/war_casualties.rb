@@ -44,22 +44,7 @@ class WarCasualties
 
   BARBARIANS = "Barbarians"
 
-  # The combat record does not name a killer evenly. unit_killed names
-  # Babylon - the human player - as a victim 3 times across
-  # babylon-domination and as a killer 59 times: the hook seems to fire
-  # reliably only when the attacking unit is human-controlled, so an AI's
-  # kill - a barbarian's, a city-state's, or another civilization's - very
-  # often leaves no killer for unit_killed to record. All 55 of Babylon's
-  # war dead fell through that gap into the reconciler's by-elimination
-  # branch, which names barbarians. Where a civilization's inferred deaths
-  # outnumber the ones the record itself names several times over, that
-  # branch is answering a default rather than reading evidence. The other
-  # civilizations in the two reconciled logs sit between 1.6 and 2.6
-  # inferred per recorded death; Babylon sits at 18.
-  MAX_INFERRED_PER_RECORDED = 4
-
   def initialize(game)
-    @game = game
     @unit_losses = UnitLosses.for(game)
     @casualties = casualties(game.event_log)
   end
@@ -86,14 +71,8 @@ class WarCasualties
   end
 
   # What the barbarians took from each empire. They belong to no war, so
-  # these casualties cross no front and `during` never sees them, and
-  # nothing else counts them either - which is also why no war toll ever
-  # holds an inferred casualty, and `inferred` is reported here alone.
-  # Empty on a log without attributed losses, where a barbarian kill is
-  # recorded only when it took a civilian.
+  # these casualties cross no front and `during` never sees them.
   def barbarian_losses
-    return {} unless @unit_losses.applicable?
-
     @casualties.select { |casualty| casualty[:by] == BARBARIANS }
       .group_by { |casualty| casualty[:civ] }
       .transform_values { |losses| raids(losses) }
@@ -115,7 +94,6 @@ class WarCasualties
   def casualties(log)
     removals = removals_by_unit(log)
     deaths = log.of_type("unit_killed").map { |event| death(event, removals) }
-    @recorded_deaths = deaths.each_with_object(Hash.new(0)) { |one, by_civ| by_civ[one[:civ]] += 1 }
 
     # By turn, and only then by the order the log kept: an escort cut down
     # and the settler it guarded taken fall on the same turn, and which of
@@ -127,7 +105,7 @@ class WarCasualties
     killer, victim, unit = event.payload.values_at("killer", "victim", "unit")
 
     { seq: event.seq, turn: event.turn, civ: victim, unit: unit, by: killer,
-      fate: :killed, confidence: recorded_confidence,
+      fate: :killed,
       plot: plot_of(removal_of([ event.turn, victim, unit ], killer, removals)) }
   end
 
@@ -153,47 +131,9 @@ class WarCasualties
     plot if plot&.all?
   end
 
-  # The combat record is the game's own, so a death it holds was named
-  # rather than inferred. Confidence is the reconciler's field, though, and
-  # a log it never ran over carries none anywhere.
-  def recorded_confidence = (:confirmed if @unit_losses.applicable?)
-
-  # A loss the hook named barbarians on stands however the game stood. An
-  # inferred one is kept only where the combat record covers this
-  # civilization at all, and where no war of its own explains the death
-  # better than a raid does.
   def raids(losses)
-    civ = losses.first[:civ]
-    named, inferred = losses.partition { |casualty| casualty[:confidence] == :confirmed }
-    return tallied(named, war_dead: 0, unrecorded: inferred.size) unless covered?(civ, inferred.size)
-
-    raided, war_dead = inferred.partition { |casualty| !at_war?(civ, casualty[:turn]) }
-    tallied(named + raided, war_dead: war_dead.size, unrecorded: 0)
-  end
-
-  def tallied(losses, war_dead:, unrecorded:)
     { losses: losses.size, loss_types: by_type(losses),
-      turns: losses.map { |casualty| casualty[:turn] }.uniq.sort,
-      inferred: losses.count { |casualty| casualty[:confidence] == :inferred },
-      set_aside: { war_dead: war_dead, no_combat_record: unrecorded } }
-  end
-
-  def covered?(civ, inferred)
-    inferred <= @recorded_deaths[civ] * MAX_INFERRED_PER_RECORDED
-  end
-
-  # Its own wars, the ones against city-states included: a unit that fell
-  # inside one of them has a war to explain it, and the reconciler reaches
-  # for barbarians only because no record named the killer.
-  def at_war?(civ, turn)
-    wars_of(civ).any? do |war|
-      turn >= war[:turn_declared] && (war[:turn_peace].nil? || turn <= war[:turn_peace])
-    end
-  end
-
-  def wars_of(civ)
-    @wars_of ||= {}
-    @wars_of[civ] ||= PlayerTimeline.for(@game).wars(civ)
+      turns: losses.map { |casualty| casualty[:turn] }.uniq.sort }
   end
 
   # A removal counts only where something named who took the unit - the
@@ -208,8 +148,7 @@ class WarCasualties
       next unless taker && casualty?(event)
 
       { seq: event.seq, turn: event.turn, civ: event.civ, unit: unit, by: taker,
-        fate: fate_of(event, unit), confidence: @unit_losses.confidence(event),
-        plot: plot_of(event) }
+        fate: fate_of(event, unit), plot: plot_of(event) }
     end
   end
 

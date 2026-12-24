@@ -446,14 +446,14 @@ class DigestBuilderTest < ActiveSupport::TestCase
     event("Greece", "city_founded", 1, city: "Athens", x: 10, y: 10)
     8.times { event("Greece", "unit_created", 1, unit: "UNIT_SPEARMAN") }
     2.times { fell("Greece", 40, cause: "killed", killer: "Rome", confidence: "confirmed") }
-    fell("Greece", 43, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    fell("Greece", 43, cause: "killed", killer: "Rome", confidence: "confirmed")
+    fell("Greece", 44, cause: "killed", killer: "Barbarians", confidence: "inferred")
 
     assert_equal({ type: :battle, city: "Athens", turn: 40, from_turn: 40, to_turn: 43,
-                   losses: { "Greece" => 3 }, attackers: { "Greece" => { "Rome" => 2 } }, scale: :decisive },
+                   losses: { "Greece" => 3 }, attackers: { "Greece" => { "Rome" => 3 } }, scale: :decisive },
                  DigestBuilder.new(@game).call[:key_moments][:battles].sole)
   end
 
-  # Nobody can say whether such a cluster was one fight, or whom it was against.
   test "key moments leave out a battle in which the record names no killer" do
     event("Greece", "city_founded", 1, city: "Athens", x: 10, y: 10)
     3.times { fell("Greece", 40, cause: "killed", killer: "Barbarians", confidence: "inferred") }
@@ -903,35 +903,12 @@ class DigestBuilderTest < ActiveSupport::TestCase
     assert_empty lekmod_digest[:spy_names]
   end
 
-  test "carries what the barbarians cost each civilization, where the log attributes losses" do
-    event(nil, "unit_killed", 30, killer: "Greece", victim: "Rome", unit: "UNIT_SPEARMAN")
-    event("Rome", "unit_lost", 20, unit: "UNIT_WARRIOR", cause: "killed",
-          killer: "Barbarians", confidence: "inferred")
-    event("Rome", "unit_lost", 24, unit: "UNIT_WORKER", killed_by: "Barbarians",
-          cause: "killed", killer: "Barbarians", confidence: "confirmed")
-
-    raids = DigestBuilder.new(@game).call[:barbarian_losses]
-
-    assert raids[:applicable]
-    assert_equal({ losses: 2, loss_types: { "UNIT_WARRIOR" => 1, "UNIT_WORKER" => 1 },
-                   turns: [ 20, 24 ], inferred: 1,
-                   set_aside: { war_dead: 0, no_combat_record: 0 } }, raids[:by_civ]["Rome"])
-  end
-
-  test "sets aside a barbarian loss the combat record cannot vouch for" do
-    event("Rome", "unit_lost", 20, unit: "UNIT_WARRIOR", cause: "killed",
-          killer: "Barbarians", confidence: "inferred")
-
-    raids = DigestBuilder.new(@game).call[:barbarian_losses]
-
-    assert_equal({ losses: 0, loss_types: {}, turns: [], inferred: 0,
-                   set_aside: { war_dead: 0, no_combat_record: 1 } }, raids[:by_civ]["Rome"])
-  end
-
-  test "says why there are no barbarian losses to carry on an unreconciled log" do
+  test "carries what the barbarians cost each civilization" do
+    event(nil, "unit_killed", 20, killer: "Barbarians", victim: "Rome", unit: "UNIT_WARRIOR")
     event("Rome", "unit_lost", 24, unit: "UNIT_WORKER", killed_by: "Barbarians")
 
-    assert_equal({ applicable: false, reason: :no_attributed_losses },
+    assert_equal({ "Rome" => { losses: 2, loss_types: { "UNIT_WARRIOR" => 1, "UNIT_WORKER" => 1 },
+                               turns: [ 20, 24 ] } },
                  DigestBuilder.new(@game).call[:barbarian_losses])
   end
 

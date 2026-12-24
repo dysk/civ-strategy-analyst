@@ -411,20 +411,6 @@ class ChronicleSpineTest < ActiveSupport::TestCase
     assert_operator losses["Rome"][:weight], :>, losses["Greece"][:weight]
   end
 
-  # How a death was attributed belongs in the prose, never in what the
-  # moment is worth: a general cut down by raiders is the same ruined
-  # investment as one cut down by a rival's army.
-  test "a death attributed by elimination weighs the same as one a record named" do
-    event("Rome", "unit_lost", 60, unit: "UNIT_GREAT_GENERAL", cause: "killed",
-          killer: "Barbarians", confidence: "inferred")
-    event("Greece", "unit_lost", 100, unit: "UNIT_GREAT_GENERAL", cause: "killed",
-          killer: "Rome", confidence: "confirmed")
-
-    losses = all_moments.select { |m| m[:type] == :great_person_lost }.index_by { |m| m[:civ] }
-
-    assert_equal losses["Greece"][:weight], losses["Rome"][:weight]
-  end
-
   test "losing any other great person is lighter than losing a general" do
     event("Rome", "unit_lost", 60, unit: "UNIT_GREAT_GENERAL", killed_by: "Greece")
     event("Greece", "unit_lost", 100, unit: "UNIT_SCIENTIST", killed_by: "Rome")
@@ -503,18 +489,6 @@ class ChronicleSpineTest < ActiveSupport::TestCase
     event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
 
     refute_includes all_moments.map { |m| m[:type] }, :battle
-  end
-
-  # One loss out of several left unattributed is not the same silence -
-  # the battle still has a side to blame, so it stays.
-  test "a battle stays in the chronicle when at least one loss is attributed" do
-    event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
-    3.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Greece")
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
-
-    assert_includes all_moments.map { |m| m[:type] }, :battle
   end
 
   private

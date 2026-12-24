@@ -22,7 +22,7 @@ class BattlesControllerTest < ActionDispatch::IntegrationTest
 
     get game_battles_url(@game)
 
-    assert_select "table.battles tbody td", text: "Rome: 3"
+    assert_select "table.battles tbody td", text: "Rome: 3 (Carthage: 3)"
   end
 
   test "names the attacker the record blames for the losses" do
@@ -87,8 +87,8 @@ class BattlesControllerTest < ActionDispatch::IntegrationTest
     event(civ, "unit_created", 1, unit: "UNIT_WARRIOR")
   end
 
-  def lost(civ, turn, x, y, **extra)
-    event(civ, "unit_lost", turn, unit: "UNIT_WARRIOR", x: x, y: y, **extra)
+  def lost(civ, turn, x, y, killed_by: "Carthage")
+    event(civ, "unit_lost", turn, unit: "UNIT_WARRIOR", x: x, y: y, killed_by: killed_by)
   end
 
   def event(civ, event_type, turn, **extra)

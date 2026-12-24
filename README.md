@@ -117,17 +117,11 @@ It's lossless — it only adds fields — annotating every `unit_lost` with a
 `cause` and, where known, a `killer`. `UnitLosses` reads both, which settles
 three per-unit questions nothing else can — which removals were expends,
 which were a caravan's last trip, and who killed a unit the hook named no
-killer on. The one thing it adds that the raw log cannot state outright is an
-inference — that an otherwise unexplained loss was a barbarian kill, by
-elimination. The combat record seems to name a killer reliably only when the
-attacking unit was human-controlled; an AI's kill — a barbarian's, a
-city-state's, or another civilization's — often leaves no `killer` for
-`unit_killed` to record, so a human player's own war dead disproportionately
-fall through to that guess instead. `WarCasualties` and `Battles` both know
-this and distrust an inferred "Barbarians" the same way, setting it aside
-rather than reporting it as a named attacker — so reconciling before import
-adds real attacker names where the record supports them, without smuggling in
-false ones where it doesn't.
+killer on. It also adds one guess, marked `confidence: inferred`: a loss no
+rule explains becomes a barbarian kill. The app ignores that guess. The game
+records a combat death whoever dealt it, so a loss without such a record is
+mostly a unit its owner disbanded. `Battles` needs the killer on the loss
+itself, so an unreconciled log shows no battles.
 
 Never run `filter-major.sh` before importing. It removes every unit event
 owned by a city-state or by the barbarians, which exists to squeeze a game

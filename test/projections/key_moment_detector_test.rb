@@ -326,10 +326,16 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   # without the reconciler's killer this death left no moment at all.
   test "great_people_lost reports a death only a reconciled log attributes" do
     event("Rome", "unit_lost", 60, unit: "UNIT_MUSICIAN", cause: "killed",
+          killer: "Barbarians", confidence: "confirmed")
+
+    assert_equal [ "Barbarians" ], detector.great_people_lost.map { |m| m[:killed_by] }
+  end
+
+  test "great_people_lost ignores a death the reconciler only guessed at" do
+    event("Rome", "unit_lost", 60, unit: "UNIT_MUSICIAN", cause: "killed",
           killer: "Barbarians", confidence: "inferred")
 
-    assert_equal [ [ "Barbarians", :inferred ] ],
-                 detector.great_people_lost.map { |m| m.values_at(:killed_by, :confidence) }
+    assert_empty detector.great_people_lost
   end
 
   test "great_people_lost carries where the great person fell" do
@@ -1221,12 +1227,12 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   test "battles reads as decisive when the hardest-hit side lost a real share of its stock" do
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     3.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Greece", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Greece", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_equal :decisive, detector.battles.sole[:scale]
   end
@@ -1234,9 +1240,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   test "battles reads as background texture when nobody lost a real share of its stock" do
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     30.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_nil detector.battles.sole[:scale]
   end
@@ -1246,9 +1252,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     10.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
     20.times { event("Rome", "unit_created", 1, unit: "UNIT_WORKER") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_equal :decisive, detector.battles.sole[:scale]
   end
@@ -1256,9 +1262,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   test "battles reads as decisive when a side lost a quarter of its soldiers" do
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     12.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_equal :decisive, detector.battles.sole[:scale]
   end
@@ -1266,9 +1272,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   test "battles reads as background texture when a side lost under a quarter of its soldiers" do
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     13.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_nil detector.battles.sole[:scale]
   end
@@ -1278,9 +1284,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     3.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
     20.times { event("Greece", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_nil detector.battles.sole[:scale]
   end
@@ -1289,11 +1295,11 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     3.times { event("Rome", "unit_created", 1, unit: "UNIT_WARRIOR") }
     10.times { event("Greece", "unit_created", 1, unit: "UNIT_WARRIOR") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Greece", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_equal :decisive, detector.battles.sole[:scale]
   end
@@ -1301,9 +1307,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   test "battles reads as background texture when a side's only stock on record is civilians" do
     event("Rome", "city_founded", 1, city: "Roma", x: 10, y: 10)
     5.times { event("Rome", "unit_created", 1, unit: "UNIT_WORKER") }
-    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Rome", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_nil detector.battles.sole[:scale]
   end
@@ -1313,9 +1319,9 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
   # still stands, just as texture rather than a confirmed rout.
   test "battles reads as background texture when no side has a stock to measure against" do
     event("Greece", "city_founded", 1, city: "Athens", x: 10, y: 10)
-    event("Zurich", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Zurich", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10)
-    event("Zurich", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Zurich", "unit_lost", 40, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Zurich", "unit_lost", 41, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
+    event("Zurich", "unit_lost", 42, unit: "UNIT_WARRIOR", x: 10, y: 10, killed_by: "Carthage")
 
     assert_nil detector.battles.sole[:scale]
   end

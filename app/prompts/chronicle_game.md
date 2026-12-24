@@ -327,14 +327,7 @@ defender with them."
 `attackers` names, civ by civ, who the record blames for a side's dead in
 that clash and how many it blames them for - "three companies fell outside
 the walls" becomes "three companies fell outside the walls, cut down by
-Carthage" where the record says so. Write only what is named. Where the
-count falls short of a side's full `losses`, give the number you have and
-leave the rest out - "the record blames ten of them on India" needs no
-clause about the eleventh. A side with no entry in `attackers` at all adds
-nothing to the clash beyond the count `losses` already gave it: do not spend
-a sentence saying the record blames no one, here - unlike other silences
-in the record, that is not a fact worth its own clause, only a reason to
-say less.
+Carthage" where the record says so.
 
 `scale` is `decisive` when the side that bled hardest lost a real share of
 the army it brought to the fight, and absent otherwise. Absent is not
@@ -514,13 +507,6 @@ in an age of plenty is a different sentence from an age that arrived on its
 own. Where a people's own abilities or chosen tenets stretched such an age,
 say it ran longer than its neighbours' did; never say how many years any of
 it lasted.
-
-Where such a death is marked `inferred`, no record named the hand that
-dealt it and the name follows from every other explanation failing. Write
-it the way the chronicle writes anything it half-knows - the genius fell,
-raiders are the likely cause, the record does not say. Never name a rival
-realm as the killer there, and never let a passage turn on an inferred
-death alone.
 
 Where the record cannot say what a genius was spent on, the chronicle says
 they were spent and stops. Inventing the deed is the one thing worse than

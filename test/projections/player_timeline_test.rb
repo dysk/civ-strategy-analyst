@@ -543,13 +543,16 @@ class PlayerTimelineTest < ActiveSupport::TestCase
 
   test "great_people reads a killer the loss itself never named" do
     event("Rome", "unit_lost", 60, unit: "UNIT_MUSICIAN", cause: "killed",
+          killer: "Greece", confidence: "confirmed")
+
+    assert_equal [ :killed, "Greece" ], timeline.great_people("Rome").sole.values_at(:fate, :killed_by)
+  end
+
+  test "great_people reads a great person nobody is recorded killing as disbanded" do
+    event("Rome", "unit_lost", 60, unit: "UNIT_MUSICIAN", cause: "killed",
           killer: "Barbarians", confidence: "inferred")
 
-    killed = timeline.great_people("Rome").first
-
-    assert_equal :killed, killed[:fate]
-    assert_equal "Barbarians", killed[:killed_by]
-    assert_equal :inferred, killed[:confidence]
+    assert_equal [ :disbanded, nil ], timeline.great_people("Rome").sole.values_at(:fate, :killed_by)
   end
 
   test "great_people leaves a removal the reconciler called an expend out of the losses" do

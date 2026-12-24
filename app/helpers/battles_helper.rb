@@ -3,15 +3,12 @@ module BattlesHelper
     blamed = attackers[civ]
     return "#{civ}: #{lost}" if blamed.blank?
 
-    "#{civ}: #{lost} (#{attacker_breakdown(blamed, lost).join(", ")})"
+    "#{civ}: #{lost} (#{attacker_breakdown(blamed)})"
   end
 
   private
 
-  def attacker_breakdown(blamed, lost)
-    parts = blamed.sort.map { |attacker, count| "#{attacker}: #{count}" }
-    unattributed = lost - blamed.values.sum
-    parts << "unknown: #{unattributed}" if unattributed.positive?
-    parts
+  def attacker_breakdown(blamed)
+    blamed.sort.map { |attacker, count| "#{attacker}: #{count}" }.join(", ")
   end
 end

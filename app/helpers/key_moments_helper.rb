@@ -78,7 +78,7 @@ module KeyMomentsHelper
       "#{m[:civs].join(", ")} #{m[:civs].one? ? "was" : "were"} first to raise a Great #{m[:kind].to_s.capitalize}"
     },
     great_person_lost: ->(m) {
-      "#{possessive(m[:civ])} Great #{m[:kind].to_s.capitalize} was killed by #{m[:killed_by]}#{by_elimination(m)}"
+      "#{possessive(m[:civ])} Great #{m[:kind].to_s.capitalize} was killed by #{m[:killed_by]}"
     },
     citadel_built: ->(m) { "#{m[:civ]} built a citadel#{" near #{m[:city]}" if m[:city]}" },
     wonder_race: ->(m) { "#{m[:wonder_name]} became a contested build: #{m[:winner]} against #{m[:contenders].join(", ")}" },
@@ -88,12 +88,6 @@ module KeyMomentsHelper
         "#{rushed}#{full_view_clause(m)}"
     }
   }.freeze
-
-  # No record named this killer; the attribution follows from every other
-  # rule failing. The sentence says so rather than asserting it flatly.
-  def by_elimination(moment)
-    " (attributed by elimination)" if moment[:confidence] == :inferred
-  end
 
   # This is where espionage reaches a reader who never opens the page, and it
   # must not overstate what the log shows: the turns of vision, never the

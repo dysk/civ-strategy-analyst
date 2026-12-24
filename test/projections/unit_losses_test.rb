@@ -6,18 +6,6 @@ class UnitLossesTest < ActiveSupport::TestCase
     @seq = 0
   end
 
-  test "applicable when the log carries a reconciled cause" do
-    lost("Babylon", "UNIT_WARRIOR", 10, cause: "killed", killer: "Barbarians", confidence: "inferred")
-
-    assert_predicate losses, :applicable?
-  end
-
-  test "not applicable on a log the reconciler never touched" do
-    lost("Babylon", "UNIT_WARRIOR", 10, killed_by: "Philippines")
-
-    assert_not_predicate losses, :applicable?
-  end
-
   test "reads the cause, the confidence and the killer off a death" do
     event = lost("Babylon", "UNIT_RIFLEMAN", 10, cause: "killed", killer: "Philippines", confidence: "confirmed")
 
@@ -41,34 +29,22 @@ class UnitLossesTest < ActiveSupport::TestCase
     assert_nil losses.killer(event)
   end
 
-  # The reconciler's great-person list omits the mod's unique great people,
-  # so a Dalai Lama expended arrives as a barbarian kill by elimination.
-  test "a great person outside the reconciler's own list is unclassified" do
-    event = lost("Tibet", "UNIT_DALAILAMA", 80, cause: "killed", killer: "Barbarians", confidence: "inferred")
+  # The game records every combat death with its killer, barbarians included.
+  # A removal the reconciler could only explain by elimination was no such
+  # death, and is mostly a unit its owner disbanded.
+  test "a barbarian kill the reconciler reached by elimination is unclassified" do
+    event = lost("Arabia", "UNIT_WARRIOR", 105, cause: "killed", killer: "Barbarians", confidence: "inferred")
 
     assert_nil losses.cause(event)
     assert_nil losses.confidence(event)
     assert_nil losses.killer(event)
   end
 
-  # The reconciler matches unit_killed before it falls through to its
-  # by-elimination branch, so a confirmed kill is evidence for any unit.
-  test "a great person outside the reconciler's own list keeps a kill the record confirmed" do
-    event = lost("Tibet", "UNIT_DALAILAMA", 80, cause: "killed", killer: "Greece", confidence: "confirmed")
+  test "a barbarian kill the record confirmed stands" do
+    event = lost("Philippines", "UNIT_TRIREME", 121, cause: "killed", killer: "Barbarians", confidence: "confirmed")
 
-    assert_equal "Greece", losses.killer(event)
-  end
-
-  test "a khan's inferred kill is unclassified, because the reconciler doesn't know the khan" do
-    event = lost("Mongolia", "UNIT_MONGOLIAN_KHAN", 80, cause: "killed", killer: "Barbarians", confidence: "inferred")
-
-    assert_nil losses.cause(event)
-  end
-
-  test "a great person the reconciler does know keeps its cause" do
-    event = lost("Babylon", "UNIT_PROPHET", 80, cause: "expended", confidence: "confirmed")
-
-    assert_equal :expended, losses.cause(event)
+    assert_equal :killed, losses.cause(event)
+    assert_equal "Barbarians", losses.killer(event)
   end
 
   test "an ordinary unit on an unreconciled log is unclassified" do
@@ -95,7 +71,7 @@ class UnitLossesTest < ActiveSupport::TestCase
     end
     upgraded("Babylon", "UNIT_WARRIOR", 60)
 
-    assert_equal %i[killed upgraded], events.map { |event| losses.cause(event) }.sort
+    assert_equal [ :upgraded ], events.filter_map { |event| losses.cause(event) }
   end
 
   test "an upgrade leaves a kill the record confirmed alone and claims the other loss" do
@@ -112,16 +88,15 @@ class UnitLossesTest < ActiveSupport::TestCase
     upgraded("Babylon", "UNIT_WARRIOR", 61)
     upgraded("Babylon", "UNIT_ARCHER", 60)
 
-    assert_equal :killed, losses.cause(event)
+    assert_nil losses.cause(event)
   end
 
   # The game logs upgrades itself, so they are known without the reconciler.
-  test "an upgrade is recognised on an unreconciled log, which stays unable to answer for the rest" do
+  test "an upgrade is recognised on an unreconciled log" do
     event = lost("Babylon", "UNIT_WARRIOR", 60)
     upgraded("Babylon", "UNIT_WARRIOR", 60)
 
     assert_equal :upgraded, losses.cause(event)
-    assert_not_predicate losses, :applicable?
   end
 
   private
