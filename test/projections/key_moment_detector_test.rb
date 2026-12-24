@@ -80,6 +80,58 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     assert_equal %w[Athens Roma], detector.wars.first[:theatre][:cities].keys
   end
 
+  # unit_lost fires for every unit that leaves the map, and most of them
+  # leave without a fight.
+  test "wars keeps units nobody killed out of the theatre" do
+    at_war_over_the_border
+    event("Greece", "unit_lost", 15, unit: "UNIT_CARAVAN", x: 16, y: 10)
+    event("Rome", "unit_lost", 16, unit: "UNIT_WARRIOR", x: 10, y: 10)
+    event("Rome", "unit_upgraded", 16, from: "UNIT_WARRIOR", to: "UNIT_SWORDSMAN")
+
+    assert_equal({ "Athens" => 2, "Roma" => 1 }, detector.wars.first[:theatre][:cities])
+  end
+
+  test "wars keeps what the barbarians killed out of the theatre" do
+    at_war_over_the_border
+    event("Rome", "unit_lost", 15, unit: "UNIT_ARCHER", cause: "killed", killer: "Barbarians",
+          confidence: "inferred", x: 10, y: 10)
+
+    assert_equal({ "Athens" => 2, "Roma" => 1 }, detector.wars.first[:theatre][:cities])
+  end
+
+  test "wars running at once over the same civ do not share their dead" do
+    at_war_over_the_border
+    event("Egypt", "city_founded", 1, city: "Thebes", x: 30, y: 30)
+    event(nil, "war_declared", 11, attacker_team: 3, attacker_civs: %w[Egypt], defender_team: 1, defender_civs: %w[Rome])
+    event("Rome", "unit_lost", 15, unit: "UNIT_ARCHER", killed_by: "Egypt", x: 30, y: 31)
+
+    assert_equal [ { "Athens" => 2, "Roma" => 1 }, { "Thebes" => 1 } ],
+                 detector.wars.sort_by { |war| war[:turn] }.map { |war| war[:theatre][:cities] }
+  end
+
+  # The combat record names the killer and no plot. The loss of the same
+  # unit on the same turn holds the plot, and without the reconciler it
+  # names no killer.
+  test "wars places a combat death by the loss logged with it" do
+    at_war_over_the_border
+    event(nil, "unit_killed", 15, killer: "Rome", victim: "Greece", unit: "UNIT_SPEARMAN")
+    event("Greece", "unit_lost", 15, unit: "UNIT_SPEARMAN", x: 10, y: 11)
+
+    assert_equal({ "Athens" => 2, "Roma" => 2 }, detector.wars.first[:theatre][:cities])
+  end
+
+  test "wars places a combat death where the unit fell, not where its like was upgraded" do
+    at_war_over_the_border
+    event("Greece", "unit_lost", 15, unit: "UNIT_SPEARMAN", cause: "killed", killer: "Barbarians",
+          confidence: "inferred", x: 16, y: 10)
+    event("Greece", "unit_upgraded", 15, from: "UNIT_SPEARMAN", to: "UNIT_PIKEMAN")
+    event(nil, "unit_killed", 15, killer: "Rome", victim: "Greece", unit: "UNIT_SPEARMAN")
+    event("Greece", "unit_lost", 15, unit: "UNIT_SPEARMAN", cause: "killed", killer: "Rome",
+          confidence: "confirmed", x: 10, y: 11)
+
+    assert_equal({ "Athens" => 2, "Roma" => 2 }, detector.wars.first[:theatre][:cities])
+  end
+
   test "wars leaves the toll empty when no side lost anything" do
     event(nil, "war_declared", 10, attacker_team: 1, attacker_civs: %w[Rome], defender_team: 2, defender_civs: %w[Greece])
     event("Greece", "unit_lost", 15, unit: "UNIT_CARAVAN")

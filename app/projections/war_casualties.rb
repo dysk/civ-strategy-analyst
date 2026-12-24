@@ -79,6 +79,12 @@ class WarCasualties
     opening.slice(:turn, :civ, :unit, :by, :fate).merge(kind: kind_of(opening[:unit]))
   end
 
+  # Where and when each of a war's casualties was lost, for those the log
+  # can place.
+  def places(war)
+    exchanged_in(war).select { |casualty| casualty[:plot] }.map { |casualty| casualty.slice(:turn, :plot) }
+  end
+
   # What the barbarians took from each empire. They belong to no war, so
   # these casualties cross no front and `during` never sees them, and
   # nothing else counts them either - which is also why no war toll ever
@@ -107,7 +113,8 @@ class WarCasualties
   private
 
   def casualties(log)
-    deaths = log.of_type("unit_killed").map { |event| death(event) }
+    removals = removals_by_unit(log)
+    deaths = log.of_type("unit_killed").map { |event| death(event, removals) }
     @recorded_deaths = deaths.each_with_object(Hash.new(0)) { |one, by_civ| by_civ[one[:civ]] += 1 }
 
     # By turn, and only then by the order the log kept: an escort cut down
@@ -116,11 +123,34 @@ class WarCasualties
     (deaths + unrecorded(log, tally_of(deaths))).sort_by { |casualty| casualty.values_at(:turn, :seq) }
   end
 
-  def death(event)
+  def death(event, removals)
     killer, victim, unit = event.payload.values_at("killer", "victim", "unit")
 
     { seq: event.seq, turn: event.turn, civ: victim, unit: unit, by: killer,
-      fate: :killed, confidence: recorded_confidence }
+      fate: :killed, confidence: recorded_confidence,
+      plot: plot_of(removal_of([ event.turn, victim, unit ], killer, removals)) }
+  end
+
+  # The combat record holds no plot, but the same death is logged as a
+  # removal that does.
+  def removals_by_unit(log)
+    log.of_type("unit_lost").reject { |event| @unit_losses.cause(event) == :upgraded }
+       .group_by { |event| [ event.turn, event.civ, event.payload["unit"] ] }
+  end
+
+  # Taken out as it is found, so two deaths of a kind on one turn are
+  # placed by two removals.
+  def removal_of(key, killer, removals)
+    candidates = removals.fetch(key, [])
+    index = candidates.index { |event| @unit_losses.killer(event) == killer } || 0
+
+    candidates.delete_at(index)
+  end
+
+  def plot_of(event)
+    plot = event&.payload&.values_at("x", "y")
+
+    plot if plot&.all?
   end
 
   # The combat record is the game's own, so a death it holds was named
@@ -178,7 +208,8 @@ class WarCasualties
       next unless taker && casualty?(event)
 
       { seq: event.seq, turn: event.turn, civ: event.civ, unit: unit, by: taker,
-        fate: fate_of(event, unit), confidence: @unit_losses.confidence(event) }
+        fate: fate_of(event, unit), confidence: @unit_losses.confidence(event),
+        plot: plot_of(event) }
     end
   end
 
