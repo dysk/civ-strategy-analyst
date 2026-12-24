@@ -314,6 +314,18 @@ class WarCasualtiesTest < ActiveSupport::TestCase
     assert_equal({ war_dead: 0, no_combat_record: 0 }, raids[:set_aside])
   end
 
+  test "an upgraded unit is not among what the barbarians took" do
+    killed("Philippines", "Babylon", "UNIT_LANCER", turn: 100)
+    raided("Babylon", turn: 150)
+    raided("Babylon", turn: 160)
+    event("unit_upgraded", 160, "civ" => "Babylon", "from" => "UNIT_RIFLEMAN", "to" => "UNIT_GREAT_WAR_INFANTRY")
+
+    raids = WarCasualties.new(@game).barbarian_losses["Babylon"]
+
+    assert_equal [ 150 ], raids[:turns]
+    assert_equal({ war_dead: 0, no_combat_record: 0 }, raids[:set_aside])
+  end
+
   # Without reconciliation the only barbarian kill the log records is the
   # one that took a civilian, so a tally built from those alone would
   # answer a fraction and read as the whole.

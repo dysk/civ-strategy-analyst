@@ -78,9 +78,62 @@ class UnitLossesTest < ActiveSupport::TestCase
     assert_nil losses.killer(event)
   end
 
+  # The game removes the old unit and creates its replacement, so an upgrade
+  # logs a unit_lost. The reconciler has no rule for it and blames barbarians.
+  test "a unit upgraded that turn was not killed" do
+    event = lost("Babylon", "UNIT_WARRIOR", 60, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    upgraded("Babylon", "UNIT_WARRIOR", 60)
+
+    assert_equal :upgraded, losses.cause(event)
+    assert_equal :confirmed, losses.confidence(event)
+    assert_nil losses.killer(event)
+  end
+
+  test "one upgrade explains one loss, not every loss of that type" do
+    events = Array.new(2) do
+      lost("Babylon", "UNIT_WARRIOR", 60, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    end
+    upgraded("Babylon", "UNIT_WARRIOR", 60)
+
+    assert_equal %i[killed upgraded], events.map { |event| losses.cause(event) }.sort
+  end
+
+  test "an upgrade leaves a kill the record confirmed alone and claims the other loss" do
+    fallen = lost("Babylon", "UNIT_WARRIOR", 60, cause: "killed", killer: "Philippines", confidence: "confirmed")
+    replaced = lost("Babylon", "UNIT_WARRIOR", 60, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    upgraded("Babylon", "UNIT_WARRIOR", 60)
+
+    assert_equal %i[killed upgraded], [ fallen, replaced ].map { |event| losses.cause(event) }
+  end
+
+  test "an upgrade explains no loss of another civilization, turn or unit type" do
+    event = lost("Babylon", "UNIT_WARRIOR", 60, cause: "killed", killer: "Barbarians", confidence: "inferred")
+    upgraded("Philippines", "UNIT_WARRIOR", 60)
+    upgraded("Babylon", "UNIT_WARRIOR", 61)
+    upgraded("Babylon", "UNIT_ARCHER", 60)
+
+    assert_equal :killed, losses.cause(event)
+  end
+
+  # The game logs upgrades itself, so they are known without the reconciler.
+  test "an upgrade is recognised on an unreconciled log, which stays unable to answer for the rest" do
+    event = lost("Babylon", "UNIT_WARRIOR", 60)
+    upgraded("Babylon", "UNIT_WARRIOR", 60)
+
+    assert_equal :upgraded, losses.cause(event)
+    assert_not_predicate losses, :applicable?
+  end
+
   private
 
   def losses = @losses ||= UnitLosses.new(@game)
+
+  def upgraded(civ, from, turn)
+    @game.game_events.create!(
+      seq: @seq += 1, session_index: 0, turn: turn, event_type: "unit_upgraded", civ: civ,
+      payload: { "event" => "unit_upgraded", "turn" => turn, "civ" => civ, "from" => from, "to" => "UNIT_SWORDSMAN" }
+    )
+  end
 
   def lost(civ, unit, turn, extra = {})
     @game.game_events.create!(

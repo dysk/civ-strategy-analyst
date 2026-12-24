@@ -44,6 +44,17 @@ class BattlesTest < ActiveSupport::TestCase
     assert_empty battles
   end
 
+  # A garrison re-armed all at once logs a unit_lost for every unit in it.
+  test "units upgraded near a city are not a battle" do
+    founded("Rome", "Roma", 1, 10, 10)
+    3.times do
+      lost("Rome", 40, 10, 10)
+      event("Rome", "unit_upgraded", 40, from: "UNIT_WARRIOR", to: "UNIT_SWORDSMAN")
+    end
+
+    assert_empty battles
+  end
+
   # A barbarian raid is routine background noise, not the kind of fight
   # this projection is meant to surface - chasing off a horde is not a
   # battle in the sense a chronicle means it.

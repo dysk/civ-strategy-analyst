@@ -7,6 +7,10 @@
 # `cause`, `confidence` and `killer`, so a log carries the three fields on
 # every removal or on none at all. `applicable?` says which kind of log
 # this is, and every reader must ask before trusting a fate.
+#
+# An upgrade is the exception. The game removes the old unit to make its
+# replacement and logs that itself as unit_upgraded, so every log can name
+# it. The reconciler has no rule for it and calls it a barbarian kill.
 class UnitLosses
   extend Projection
 
@@ -22,6 +26,7 @@ class UnitLosses
   ].freeze
 
   NOTHING = {}.freeze
+  UPGRADED = { "cause" => "upgraded", "confidence" => "confirmed" }.freeze
 
   def initialize(game)
     @log = game.event_log
@@ -29,8 +34,8 @@ class UnitLosses
 
   def applicable? = losses.any? { |event| event.payload["cause"] }
 
-  # :killed, :expended, :founded_city, :city_captured, :used_up or
-  # :unknown - nil where this row cannot answer.
+  # :killed, :expended, :founded_city, :city_captured, :used_up, :upgraded
+  # or :unknown - nil where this row cannot answer.
   def cause(event) = classified(event)["cause"]&.to_sym
 
   # :confirmed when a record named the fate outright, :inferred when it
@@ -44,6 +49,8 @@ class UnitLosses
   private
 
   def classified(event)
+    return UPGRADED if upgraded.include?(event.seq)
+
     payload = event.payload
     return NOTHING unless payload["cause"] && reconciled?(payload)
 
@@ -56,6 +63,21 @@ class UnitLosses
     !PlayerTimeline::GREAT_PERSON_UNITS.key?(unit) || RECONCILED_GREAT_PEOPLE.include?(unit) ||
       payload["confidence"] == "confirmed"
   end
+
+  # The log says how many of a type were upgraded on a turn but not which
+  # units they were, so each upgrade claims one loss no record confirmed.
+  def upgraded
+    @upgraded ||= begin
+      budget = @log.of_type("unit_upgraded").map { |event| unit_key(event, "from") }.tally
+
+      losses.reject { |event| event.payload["confidence"] == "confirmed" }
+            .group_by { |event| unit_key(event, "unit") }
+            .flat_map { |key, events| events.first(budget.fetch(key, 0)) }
+            .to_set(&:seq)
+    end
+  end
+
+  def unit_key(event, field) = [ event.civ, event.turn, event.payload[field] ]
 
   def losses = @losses ||= @log.of_type("unit_lost")
 end

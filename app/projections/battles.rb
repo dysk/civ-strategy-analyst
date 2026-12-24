@@ -42,11 +42,13 @@ class Battles
   # TileOwnership#candidates already extends to a war's theatre. A
   # barbarian horde is routine background noise rather than the fight
   # this projection means to surface, so its own deaths count for
-  # nothing - though a civ's losses to one still do.
+  # nothing - though a civ's losses to one still do. An upgraded unit
+  # left the map without a fight.
   def placed_losses
     @log.of_type("unit_lost").flat_map do |event|
       next [] if event.civ == WarCasualties::BARBARIANS
       next [] if WarCasualties.kind_of(event.payload["unit"]) == :civilian
+      next [] if @unit_losses.cause(event) == :upgraded
 
       plot = event.payload.values_at("x", "y")
       next [] unless plot.all?
