@@ -29,7 +29,7 @@ The LLM provider/model is configurable via environment variables, read in
 
 - `OPENAI_API_KEY`, `ANTHROPIC_API_KEY` — provider credentials (set whichever
   you plan to use)
-- `CIV_ANALYST_MODEL` — default model id (falls back to `claude-opus-5-5`); can
+- `CIV_ANALYST_MODEL` — default model id (falls back to `claude-opus-5-6`); can
   also be overridden per run with `bin/civ analyze --model ...`
 
 The model list lives in `config/models.json` rather than in the gem, whose
@@ -45,10 +45,9 @@ The file is committed, so its diff shows when prices moved. `bin/rails test`
 checks that the default model resolves and carries pricing, which is what
 makes `analyses.cost_usd` trustworthy.
 
-An analysis of a full game runs around 55k input tokens today, so it costs
-roughly $0.31 on `claude-opus-5-5` (the default) and $0.15 on
-`claude-sonnet-5` — cheap enough that the model is chosen on the quality of
-the report, not the bill.
+The latest analysis of a full game took 176k input and 25k output tokens. That
+is roughly $1.20 at the price of `claude-opus-5-6` (the default) and $0.60 on
+`claude-sonnet-5`.
 
 Chronicle illustrations are drawn with Cloudflare Workers AI and need
 `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`; see
