@@ -212,6 +212,15 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     assert_equal({ %w[Greece] => { "Rome" => 1 }, %w[Egypt] => {} }, captures)
   end
 
+  test "wars lists declarations in the order they were made" do
+    event(nil, "war_declared", 10, attacker_team: 1, attacker_civs: %w[Rome], defender_team: 2, defender_civs: %w[Greece])
+    event(nil, "peace_made", 15, team_a: 1, team_a_civs: %w[Rome], team_b: 2, team_b_civs: %w[Greece])
+    event(nil, "war_declared", 20, attacker_team: 1, attacker_civs: %w[Rome], defender_team: 3, defender_civs: %w[Egypt])
+    event(nil, "war_declared", 30, attacker_team: 2, attacker_civs: %w[Greece], defender_team: 1, defender_civs: %w[Rome])
+
+    assert_equal [ 10, 20, 30 ], detector.wars.map { |war| war[:turn] }
+  end
+
   test "leader_changes reports score and science leadership crossovers together, sorted by turn" do
     snapshot("Rome", 101, score: 100, science: 20)
     snapshot("Greece", 101, score: 90, science: 10)

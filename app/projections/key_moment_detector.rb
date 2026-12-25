@@ -543,7 +543,7 @@ class KeyMomentDetector
 
     declarations.flat_map do |pair, wars|
       wars.each_with_index.map { |war_declared, index| [ war_declared, peaces[pair]&.[](index) ] }
-    end
+    end.sort_by { |war_declared, _peace| war_declared.seq }
   end
 
   def cities_captured(attacker_civs, defender_civs, turn_declared, turn_peace)
