@@ -633,8 +633,17 @@ Detected moments, each a list. Most entries carry `type`, `turn` and
 `civ`.
 
 **Wars.** `wars` has one entry per declaration: `turn`, `turn_peace`,
-`attacker_civs`, `defender_civs`, `cities_captured` (per civ).
+`attacker_civs`, `defender_civs`, `cities_captured` (per civ, counting only
+cities taken from the other side of this war).
 
+- `ongoing_wars` lists the wars either side was already fighting when this
+  one was declared (`turn`, `attacker_civs`, `defender_civs`), and is empty
+  when both were at peace. Look each one up in `wars` by those three fields.
+  An attacker who shares an enemy with a war listed here joined a fight
+  against that enemy. A defender listed here was struck while busy on
+  another front. Ignore an entry naming a civilization absent from `roster`,
+  which is a city-state. A war against a civilization that has lost its last
+  city is over, even where `turn_peace` is null.
 - `ties_at_declaration` lists the diplomatic ties standing between the
   attacker and the defender when war was declared (`type`, `from_turn`,
   `to_turn`, `civs`). Declaring war cancels them, so `to_turn` is the
@@ -677,7 +686,10 @@ Detected moments, each a list. Most entries carry `type`, `turn` and
   something its ends did not. Two opening rosters side by side size the
   mismatch before a shot. Empty `debuts` means a side fought with what it
   walked in with. `raised` against `upgraded` shows whether the war was
-  paid in production or gold.
+  paid in production or gold. A roster is the civilization's whole army,
+  not the part sent to this war. Where its wars overlap, the same units
+  appear in each, so never add `forces` across wars or read a roster as the
+  strength on one front. Use `theatre` and `battles` for where it fought.
 
 Declaring war automatically pulls in every city-state allied to either
 side. Those follow-on declarations appear as separate wars a turn or two
@@ -1364,6 +1376,35 @@ real production into it and the loss mattered, because its strategy leaned on
 that wonder or the timeline shows what the loss changed. Say which. Leave out
 the other races, and do not remark on kinds of moment that never happened.
 
+Tell wars that overlap and share a civilization as one conflict, in the
+order they were declared. Follow `ongoing_wars` from each war to the ones it
+opened into. Say who struck first, who joined later and against whom, who
+changed sides, which civilization ended up fighting on several fronts, and
+who stayed out. Then say what the conflict as a whole moved: cities, armies
+spent, and who gained ground meanwhile. Two wars that only share dates are
+separate stories.
+
+For every war between civilizations in `roster` that was not bloodless, give
+the attacker's likely motive. Name the figures that support it, taken from
+before the declaration or the turn itself. Common motives and where they
+show:
+
+- land: few cities, no recent foundings and a neighbour within reach
+  (`timelines.<civ>.cities`, `capital_proximity`)
+- a leader to break: the target ahead in tech, army power or a victory race
+- an opening: the target already at war (`ongoing_wars`), its army weak or
+  spent
+- relief for another civilization: the attacker strikes someone who is
+  fighting it. Hitting a shared enemy fits an opening just as well, so say
+  which the figures favour.
+- a way through: the target lies between the attacker and a later target
+- yields from fighting: policies, tenets or beliefs that pay for kills or
+  conquest
+
+Word a motive as a reading ("probably", "the figures fit"), never as a
+fact. Where two fit equally, give both. Where none has support, say the data
+does not show why.
+
 ## 5. Decisive Decisions
 
 The specific decisions that most shaped the outcome: wars declared,
@@ -1453,7 +1494,9 @@ becomes what would have kept the game going or made it worth finishing.
 
 - Ground every claim in the digest. Do not invent events, cities, techs or
   civilizations, and do not add effects the data cannot show (morale,
-  psychology, diplomatic mood). Speculation belongs in Counterfactuals.
+  psychology, diplomatic mood). Speculation belongs in Counterfactuals,
+  except an attacker's motive, which Key Moments gives as a reading with its
+  figures.
 - Read policy and belief effects from `lekmod`, never from an ID or name.
 - Never read a direction off `x`/`y`, or a name off a unit or spy ID.
 - Espionage, deals, coups, counterspies, missionary uses and resource
