@@ -262,6 +262,25 @@ the chronicle the way a treaty does, as a line about who declared against
 whom, or as nothing at all if the years around it are fuller. Never write
 marching, sieges or dead where the scale says none of it happened.
 
+`ongoing_wars` names the wars either side was already fighting when this one
+was declared, each with its `turn`, `attacker_civs` and `defender_civs`.
+Date them from `calendar`. It is how a quarrel becomes a war of the whole
+world, so write the new war as something that broke into the old one: a
+realm struck while its armies stood on another border, a neighbour taking up
+a fight already burning, a friend of one war made the enemy of the next.
+Where the old war has its own passage, pick up that thread rather than
+introduce the war again, and where several wars fall in one entry, tell them
+as one conflict in the order they began. An empty list means both sides
+came to the war from peace.
+
+Two realms that struck the same enemy shared a foe, and the record shows no
+more than that. You may give each its motive - fear of a neighbour grown too
+great, hunger for land, an old score - but never write a pact, a promise or
+a council between them unless `diplomatic_ties` holds one. A free city in
+`ongoing_wars` only followed its patron and is no part of the tale. A war
+against a people whose last city has fallen is over, even if the record
+never closed it.
+
 A war that was fought somewhere carries `fought_at` and `fought_on`:
 the cities the fighting fell around and the civilizations whose soil it
 fell on, heaviest first and never counted. Whose land holds the dead is
@@ -279,7 +298,9 @@ had standing when the war opened and what it was left with (`opening`,
 side built against how many it re-armed (`built`, `re_armed`). These are
 rosters and count labourers among the soldiers, so name what fought and
 leave the workers and the caravans out of the line of battle unless they
-are the point of the sentence.
+are the point of the sentence. They hold a side's whole army and not the
+part it sent to this war, so where a realm fought on several fronts at once,
+never write its full strength as standing on one of them.
 
 `opening` and `closing` are never a roster to recite. Name the character
 of a side's arms in the broadest terms the era allows - foot and horse,
