@@ -215,14 +215,14 @@ facts to weigh, not verdicts.
     `closed_opening.finished_turn`, and its fate in `great_people`. Say
     which kind was chosen and why it fit the empire or did not. Then say
     whether it was invested or consumed. An investment plants a permanent
-    improvement (`academy`, `manufactory`, `customs_house`, `holy_site`)
-    or founds or enhances a religion (`found_religion`,
-    `enhance_religion`), and pays every turn left. A consumption spends it
-    at once (`bulb`, `hurry`, `trade_mission`, `golden_age`, `great_work`). Follow the
-    choice forward and judge what it bought in the long run: a wonder
-    it hurried, the tech lead a bulb opened, or the yield an improvement
-    added over the rest of the game. A free great person left to die or
-    disbanded wasted the finisher.
+    improvement (`academy`, `manufactory`, `customs_house`, `holy_site`),
+    makes a great work (`great_work`), or founds or enhances a religion
+    (`found_religion`, `enhance_religion`), and pays every turn left. A
+    consumption spends it at once (`bulb`, `hurry`, `trade_mission`,
+    `golden_age`). Follow the choice forward and judge what it bought in
+    the long run: a wonder it hurried, the tech lead a bulb opened, or the
+    yield an improvement added over the rest of the game. A free great
+    person left to die or disbanded wasted the finisher.
   - Piety asks for an early pantheon and religion. Check
     `pantheon_foundings` and `religion_foundings`, whether the beliefs fit
     the civilization's wider plan, and how many cities the religion held
@@ -998,6 +998,9 @@ Which religion held each city's majority, and for how long.
 - `by_civ.<civ>.holds` lists maximal runs: `city`, `religion`,
   `from_turn`, `to_turn`, `settled`. A `settled` hold is a real change of
   majority. An unsettled one is a flicker worth a clause at most.
+- `<civ>` is the city's owner, not the religion's founder. To see how far a
+  civilization's religion spread, take its `religion` from
+  `religion_foundings` and look for it in the holds of every civilization.
 - A hold is a lower bound. Lapses into atheism are not logged, and where
   the game has no city snapshots (`wonder_races.applicable` false for that
   reason) a hold can silently span one. Give such holds less confidence.
@@ -1197,6 +1200,21 @@ enhanced a religion was invested, never consumed. Judge it by the beliefs
 chosen and by how far the religion spread in `religion.by_civ`. An `instant` or a null
 `action` is the record's limit, so say the great person was spent and leave
 the use unnamed rather than guessing which it was.
+
+## Religion
+
+Judge a religion by what it did for its founder, never by the founding
+alone. Say whether the beliefs suited the empire and its route to victory,
+reading each in `lekmod.beliefs`. Then say how far the religion spread, at
+home and abroad, and whether the beliefs paid for spreading it. The
+`religion` source in `yield_attribution` shows what the founder beliefs
+earned.
+
+A rival's religion settled in a civilization's own cities is worth naming,
+above all when it displaced the civilization's own. Say what it cost only
+where the beliefs or the yields show it. A civilization that founded
+nothing is not at fault for that alone, because it can still use the
+follower beliefs of a religion that reached it.
 
 ## Ideology
 
