@@ -332,6 +332,10 @@ Implemented as `Religion`, with the per-use place added on 2026-10-16.
   the log named and `:owned`, `:adjacent` or `:nearest` for one the index
   or geometry named. `inferred` stays on the use itself, a different
   uncertainty from the place.
+- **`Religion#faith_purchases(civ)`** — units and buildings whose
+  `bought_with` is `"faith"`, grouped by item with a count and turns. The
+  log carries no price, so it counts purchases rather than faith spent.
+  Most prophets appear as a bare `unit_created`, with no purchase recorded.
 - **Digest and prompt guidance**: a hold's start is never labelled with a
   single cause among the five channels above. A hold beginning within a
   turn or two of an inferred missionary/inquisitor use, or during an active

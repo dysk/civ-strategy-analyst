@@ -431,7 +431,8 @@ class DigestBuilder
 
   def religion_for(reconstruction, civ)
     { holds: reconstruction.holds(civ), missionary_uses: reconstruction.missionary_uses(civ),
-      inquisitor_uses: reconstruction.inquisitor_uses(civ) }
+      inquisitor_uses: reconstruction.inquisitor_uses(civ),
+      faith_purchases: reconstruction.faith_purchases(civ) }
   end
 
   def yield_attribution

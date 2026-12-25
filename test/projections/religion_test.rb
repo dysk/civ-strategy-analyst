@@ -290,7 +290,36 @@ class ReligionTest < ActiveSupport::TestCase
     assert_equal [ 80, 90 ], Religion.new(@game).missionary_uses("India").map { |u| u[:turn] }
   end
 
+  test "faith_purchases groups what a civ bought with faith by item, with the turns" do
+    completed(90, "India", "unit_trained", "unit" => "UNIT_MISSIONARY", "bought_with" => "faith")
+    completed(80, "India", "unit_trained", "unit" => "UNIT_MISSIONARY", "bought_with" => "faith")
+    completed(85, "India", "building_constructed", "building" => "BUILDING_PAGODA", "bought_with" => "faith")
+
+    assert_equal [ { item: "UNIT_MISSIONARY", count: 2, turns: [ 80, 90 ] },
+                   { item: "BUILDING_PAGODA", count: 1, turns: [ 85 ] } ],
+                 Religion.new(@game).faith_purchases("India")
+  end
+
+  test "faith_purchases leaves out what gold or production paid for" do
+    completed(80, "India", "unit_trained", "unit" => "UNIT_RIFLEMAN", "bought_with" => "gold")
+    completed(85, "India", "building_constructed", "building" => "BUILDING_TEMPLE")
+
+    assert_empty Religion.new(@game).faith_purchases("India")
+  end
+
+  test "faith_purchases filters to the given civ" do
+    completed(80, "Siam", "unit_trained", "unit" => "UNIT_MISSIONARY", "bought_with" => "faith")
+
+    assert_empty Religion.new(@game).faith_purchases("India")
+  end
+
   private
+
+  def completed(turn, civ, event_type, payload)
+    @seq += 1
+    @game.game_events.create!(seq: @seq, session_index: 0, turn: turn,
+                              event_type: event_type, civ: civ, payload: payload)
+  end
 
   def converted(turn, civ, city, religion)
     @seq += 1

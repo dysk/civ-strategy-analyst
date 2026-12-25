@@ -45,6 +45,15 @@ class Religion
 
   def inquisitor_uses(civ) = uses(civ, "UNIT_INQUISITOR")
 
+  # What a civ bought with faith, one row per unit or building. The log
+  # records no price, so this counts purchases and never the faith spent.
+  def faith_purchases(civ)
+    %w[unit_trained building_constructed].flat_map { |type| @log.of_type(type) }
+      .select { |event| event.civ == civ && event.payload["bought_with"] == "faith" }
+      .group_by { |event| event.payload["unit"] || event.payload["building"] }
+      .map { |item, events| { item: item, count: events.size, turns: events.map(&:turn).sort } }
+  end
+
   private
 
   def uses(civ, unit_type)

@@ -697,6 +697,16 @@ class DigestBuilderTest < ActiveSupport::TestCase
     assert_empty religion[:by_civ]["Greece"][:holds]
   end
 
+  test "carries what each civ bought with faith" do
+    event("Rome", "city_converted", 50, city: "Roma", religion: "RELIGION_CATHOLICISM")
+    event("Rome", "unit_trained", 60, unit: "UNIT_MISSIONARY", city: "Roma", bought_with: "faith")
+
+    by_civ = DigestBuilder.new(@game).call[:religion][:by_civ]
+
+    assert_equal [ { item: "UNIT_MISSIONARY", count: 1, turns: [ 60 ] } ], by_civ["Rome"][:faith_purchases]
+    assert_equal [], by_civ["Greece"][:faith_purchases]
+  end
+
   test "religion degrades to inapplicable when the log carries no city_converted" do
     assert_equal({ applicable: false, reason: :no_conversions }, DigestBuilder.new(@game).call[:religion])
   end

@@ -1008,6 +1008,11 @@ Which religion held each city's majority, and for how long.
   vanishing, and carry whatever location it had. None can be tied to a
   specific hold. A hold starting within a turn or two of one is a candidate
   explanation, never the stated cause.
+- `faith_purchases` lists what the civilization bought with faith: `item`
+  (a unit or building ID), `count` and `turns`. The log records no price,
+  so never state how much faith went where. Most prophets appear without a
+  purchase on record, so find them in `great_people_born` and never read
+  their absence here as faith left unspent.
 
 ## yield_attribution
 
@@ -1209,6 +1214,12 @@ reading each in `lekmod.beliefs`. Then say how far the religion spread, at
 home and abroad, and whether the beliefs paid for spreading it. The
 `religion` source in `yield_attribution` shows what the founder beliefs
 earned.
+
+Say what the faith bought, from `faith_purchases`. Missionaries,
+inquisitors, religious buildings and great people serve different plans, so
+weigh the mix and its timing against the beliefs and the route to victory.
+An empty list beside a high `faith` metric is worth a remark, not a
+verdict.
 
 A rival's religion settled in a civilization's own cities is worth naming,
 above all when it displaced the civilization's own. Say what it cost only
