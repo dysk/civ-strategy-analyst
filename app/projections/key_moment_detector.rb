@@ -421,11 +421,12 @@ class KeyMomentDetector
   end
 
   def wars
-    war_declarations.map do |war_declared, peace|
-      war = declared_war(war_declared, peace)
+    declared = war_declarations.map { |war_declared, peace| declared_war(war_declared, peace) }
 
-      with_armies(war.merge(toll: @casualties.during(war), first_blood: @casualties.first_blood(war),
-                            scale: @casualties.scale(war), theatre: theatre(war)))
+    declared.each_with_index.map do |war, index|
+      with_armies(war.merge(ongoing_wars: ongoing_wars(war, declared.first(index)), toll: @casualties.during(war),
+                            first_blood: @casualties.first_blood(war), scale: @casualties.scale(war),
+                            theatre: theatre(war)))
     end
   end
 
@@ -562,6 +563,17 @@ class KeyMomentDetector
       attacker_civs: attacker_civs, defender_civs: defender_civs,
       cities_captured: cities_captured(attacker_civs, defender_civs, war_declared.turn, peace&.turn) }
   end
+
+  # What the two sides were already fighting when this war opened. City-states
+  # follow their ally into a war, so theirs are left out.
+  def ongoing_wars(war, earlier)
+    earlier.select { |other| other[:turn_peace].nil? || other[:turn_peace] > war[:turn] }
+           .select { |other| belligerents(other).intersect?(belligerents(war)) }
+           .reject { |other| belligerents(other).any? { |civ| @game.city_state_civs.include?(civ) } }
+           .map { |other| other.slice(:turn, :attacker_civs, :defender_civs) }
+  end
+
+  def belligerents(war) = war[:attacker_civs] + war[:defender_civs]
 
   # Where a war's casualties fell is the only thing the log can say about
   # where it was fought. A border hex counts for both cities it lies

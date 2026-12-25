@@ -221,6 +221,35 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     assert_equal [ 10, 20, 30 ], detector.wars.map { |war| war[:turn] }
   end
 
+  test "wars names the wars either side was already fighting" do
+    declared(10, "Rome", "Greece", teams: [ 1, 2 ])
+    declared(15, "Persia", "Egypt", teams: [ 4, 3 ])
+    declared(18, "India", "China", teams: [ 5, 6 ])
+    declared(20, "Rome", "Egypt", teams: [ 1, 3 ])
+
+    assert_equal [ { turn: 10, attacker_civs: %w[Rome], defender_civs: %w[Greece] },
+                   { turn: 15, attacker_civs: %w[Persia], defender_civs: %w[Egypt] } ],
+                 detector.wars.last[:ongoing_wars]
+  end
+
+  test "wars leaves a war already settled out of the ongoing ones" do
+    declared(10, "Rome", "Greece", teams: [ 1, 2 ])
+    event(nil, "peace_made", 15, team_a: 1, team_a_civs: %w[Rome], team_b: 2, team_b_civs: %w[Greece])
+    declared(20, "Rome", "Egypt", teams: [ 1, 3 ])
+
+    assert_equal [], detector.wars.last[:ongoing_wars]
+  end
+
+  # An ally's city-states are pulled in by the declaration itself, so they
+  # say nothing about who else was in the fight.
+  test "wars leaves wars with city-states out of the ongoing ones" do
+    city_states("Ljubljana")
+    declared(10, "Rome", "Ljubljana", teams: [ 1, 30 ])
+    declared(20, "Rome", "Egypt", teams: [ 1, 3 ])
+
+    assert_equal [], detector.wars.last[:ongoing_wars]
+  end
+
   test "leader_changes reports score and science leadership crossovers together, sorted by turn" do
     snapshot("Rome", 101, score: 100, science: 20)
     snapshot("Greece", 101, score: 90, science: 10)
@@ -1417,6 +1446,11 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     event("Rome", "unit_lost", 12, unit: "UNIT_ARCHER", killed_by: "Greece", x: 16, y: 11)
     event("Rome", "unit_lost", 13, unit: "UNIT_ARCHER", killed_by: "Greece", x: 15, y: 10)
     event("Greece", "unit_lost", 14, unit: "UNIT_WARRIOR", killed_by: "Rome", x: 10, y: 11)
+  end
+
+  def declared(turn, attacker, defender, teams:)
+    event(nil, "war_declared", turn, attacker_team: teams.first, attacker_civs: [ attacker ],
+                                     defender_team: teams.last, defender_civs: [ defender ])
   end
 
   def event(civ, event_type, turn, extra = {})
