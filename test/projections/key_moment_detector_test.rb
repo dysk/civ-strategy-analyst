@@ -202,6 +202,16 @@ class KeyMomentDetectorTest < ActiveSupport::TestCase
     assert_equal({}, war[:cities_captured])
   end
 
+  test "wars credits a captured city only to the war against its old owner" do
+    event(nil, "war_declared", 10, attacker_team: 1, attacker_civs: %w[Rome], defender_team: 2, defender_civs: %w[Greece])
+    event(nil, "war_declared", 20, attacker_team: 1, attacker_civs: %w[Rome], defender_team: 3, defender_civs: %w[Egypt])
+    event(nil, "city_captured", 25, city: "Athens", old_owner: "Greece", new_owner: "Rome")
+
+    captures = detector.wars.to_h { |war| [ war[:defender_civs], war[:cities_captured] ] }
+
+    assert_equal({ %w[Greece] => { "Rome" => 1 }, %w[Egypt] => {} }, captures)
+  end
+
   test "leader_changes reports score and science leadership crossovers together, sorted by turn" do
     snapshot("Rome", 101, score: 100, science: 20)
     snapshot("Greece", 101, score: 90, science: 10)

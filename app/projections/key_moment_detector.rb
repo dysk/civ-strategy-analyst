@@ -546,9 +546,11 @@ class KeyMomentDetector
     end
   end
 
-  def cities_captured(civs, turn_declared, turn_peace)
+  def cities_captured(attacker_civs, defender_civs, turn_declared, turn_peace)
+    fronts = attacker_civs.product(defender_civs).flat_map { |pair| [ pair, pair.reverse ] }
+
     of_type("city_captured")
-      .select { |e| in_window?(e.turn, turn_declared, turn_peace) && civs.include?(e.payload["new_owner"]) }
+      .select { |e| in_window?(e.turn, turn_declared, turn_peace) && fronts.include?(e.payload.values_at("new_owner", "old_owner")) }
       .each_with_object(Hash.new(0)) { |e, counts| counts[e.payload["new_owner"]] += 1 }
   end
 
@@ -558,7 +560,7 @@ class KeyMomentDetector
 
     { type: :war, turn: war_declared.turn, turn_peace: peace&.turn,
       attacker_civs: attacker_civs, defender_civs: defender_civs,
-      cities_captured: cities_captured(attacker_civs + defender_civs, war_declared.turn, peace&.turn) }
+      cities_captured: cities_captured(attacker_civs, defender_civs, war_declared.turn, peace&.turn) }
   end
 
   # Where a war's casualties fell is the only thing the log can say about
